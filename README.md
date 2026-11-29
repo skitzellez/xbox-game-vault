@@ -351,7 +351,7 @@ Thank you for playing. 💙
   [XboxEmulationHub](https://github.com/XboxEmulationHub) for SDL3-uwp, mesa-uwp and their Xbox builds.
 - [Xenia](https://xenia.jp) and Xenia Canary, and [danprice142](https://github.com/danprice142/xenia-canary-uwp) for the
   Xbox (UWP) port of Xenia Canary (BSD-3).
-- Free BIOS files: [SpiritBoot](https://github.com/Mainkill1/SpiritBoot) (original Xbox), OpenBIOS by the
+- Free BIOS files: [OXOS](https://github.com/kooscode/oxos) by kooscode (original Xbox; SpiritBoot by Mainkill1 before it), OpenBIOS by the
   PCSX-Redux team (PlayStation, MIT), OpenPS2BIOS by Tamariba Devs (PlayStation 2, MIT, beta),
   [EmuTOS](https://emutos.sourceforge.io) (Atari ST, GPL-2.0) and [C-BIOS](https://cbios.sourceforge.net) (MSX, BSD).
 - Title data from GameTDB and the libretro database (Redump lists), box art from the libretro thumbnail server.
