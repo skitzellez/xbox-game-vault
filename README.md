@@ -110,6 +110,7 @@ systems share, like `.dsk` or `.bin`, are only read that way).
 | Sega Saturn | Game Vault · Ymir (ours, based on Ymir) |
 | Nintendo 3DS | Game Vault · Azahar (ours, based on Azahar) |
 | MUGEN fighting games | Game Vault · Ikemen GO (ours, based on Ikemen GO) |
+| Nintendo Switch | [Jadyx](https://github.com/JulianDr14/jadyx) by JulianDr14 (not ours: install it yourself from its page, 0.4.4.4 or newer) |
 | Pinball tables (.vpx) | Game Vault · Visual Pinball (ours, based on Visual Pinball X and PinMAME) |
 | PlayStation, Sega CD, PC Engine CD, 3DO, Neo Geo CD, PC-FX, CD-i, Amiga CD32 | RetroArch for Game Vault (ours, based on RetroArch) |
 | Nintendo: NES, Famicom Disk System, SNES, Satellaview, N64, Game Boy / Color / Advance, DS, Virtual Boy, Pokémon Mini, Game & Watch | RetroArch for Game Vault |
@@ -363,6 +364,8 @@ Thank you for playing. 💙
 - The [Orbitron](https://github.com/theleagueof/orbitron) font (SIL Open Font License).
 - LZMA SDK (public domain), UnRAR (freeware licence) and Project Nayuki's
   [QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT).
+- [Jadyx](https://github.com/JulianDr14/jadyx) by JulianDr14 (GPL-3.0, based on Eden) plays Switch games; Game Vault only starts the copy you
+  installed and never ships it. Thanks for adding the launch link.
 - [Moonlight for Xbox](https://github.com/TheElixZammuto/moonlight-xbox) by TheElixZammuto (GPL-3.0), installed by the
   setup from its own releases (not included in ours).
 - [libsmb2](https://github.com/sahlberg/libsmb2) by Ronnie Sahlberg (LGPL-2.1) for network games, shipped as the
