@@ -320,6 +320,7 @@ Game Vault is one launcher plus emulators built to work with it. **Install [Game
 | [Compatibility list](https://skitzellez.github.io/game-vault-compatibility/) | How games run, from real player reports | Any browser |
 | [Free games](https://github.com/skitzellez/game-vault-free-games) | Freeware and shareware for the FREE GAMES tab | Game Vault |
 | [Game Vault · Web](https://github.com/skitzellez/Web-GameVault) | Websites from the WEB menu, with the controller | Xbox Series X&#124;S |
+| [Game Vault · Java](https://github.com/skitzellez/Java-GameVault) | Old School RuneScape through RuneLite (beta) | Xbox Series X&#124;S |
 | [Fallout 1in2 for Xbox](https://github.com/skitzellez/Fallout1in2-Xbox) | The original Fallout, made for the controller | Xbox Series X&#124;S |
 | [Game Vault updates](https://github.com/skitzellez/game-vault-updates) | Update data Game Vault reads when it starts | Game Vault |
 
