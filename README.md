@@ -90,7 +90,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 🛟 **Silent backup** | The console keeps a copy of your saves. Lose the stick, plug in a new one, and they come back by themselves. |
 | ⚡ **Big collections** | Thousands of games load in seconds once they have been seen. |
 | 🎬 **Movies & Music** | Videos, music and pictures from your drives and network shares, with menu music behind your games. |
-| 🌐 **Play online** | Original Xbox games online through XB Online or Insignia, plus online play for PlayStation 2, GameCube and Wii, Dreamcast (DCNet) and Wii (WiiLink). |
+| 🌐 **Play online** | Original Xbox games online through XB Online or Insignia, plus online play for PlayStation 2, GameCube and Wii, and Dreamcast (DCNet), and Wii channels through WiiLink. |
 | 🎨 **Themes** | Pick a theme, wallpaper, highlight colour, menu music and sounds in Options. |
 | 📖 **Manuals and settings** | Open a game's manual from its page, and use Recommended Settings for games that play better with a tweak. |
 | 🙈 **Hide games** | Hide Game takes a game, or one copy of it, off your shelf without deleting anything. |
