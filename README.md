@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Plug in a USB stick, pick a game, play.</b><br>
-  The all-in-one game library for <b>Xbox Series X|S</b> in Dev Mode: <b>nearly 100 systems</b>, from original Xbox, Xbox 360,
+  The all-in-one game library for <b>Xbox Series X|S</b> in Dev Mode: <b>over 100 systems</b>, from original Xbox, Xbox 360,
   PlayStation 1, 2 and 3, PSP, PS Vita, GameCube, Wii, Wii U, 3DS, Saturn and Dreamcast to arcade, pinball, MUGEN, classic consoles, home computers and homebrew,
   made for the TV and the controller.
 </p>
@@ -74,7 +74,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 |---|---|
 | 🔌 **Plug and play** | Put your games on a USB stick in any folders, with any names. FAT32, exFAT and NTFS all work as they are, with no formatting or permissions to set. |
 | 🔎 **Knows every game** | Reads the files themselves, so a PlayStation 2 game is never mistaken for a PlayStation one. Zipped and packed games (ZIP, 7z, RAR, CHD) work too. |
-| 🗂️ **Nearly 100 systems, a tidy shelf** | Each big console has its own tab; arcade boards share ARCADE, and the smaller systems share COMPUTERS, MORE CONSOLES, PC GAMES and HOMEBREW. |
+| 🗂️ **Over 100 systems, a tidy shelf** | Each big console has its own tab; arcade boards share ARCADE, and the smaller systems share COMPUTERS, MORE CONSOLES, PC GAMES and HOMEBREW. |
 | 🌐 **Games from your PC or NAS** | Add a network share once; most games play straight from it, no copying. |
 | 🖼️ **Box art and names** | Filled in by themselves, with a neat made-up box for the rare game no one has a cover for. |
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone. |
@@ -89,11 +89,16 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 💾 **Saves on your stick** | Saves, memory cards, save states and BIOS files live in a `Game Vault` folder on the USB drive, right next to your games. |
 | 🛟 **Silent backup** | The console keeps a copy of your saves. Lose the stick, plug in a new one, and they come back by themselves. |
 | ⚡ **Big collections** | Thousands of games load in seconds once they have been seen. |
+| 🎬 **Movies & Music** | Videos, music and pictures from your drives and network shares, with menu music behind your games. |
+| 🌐 **Play online** | Original Xbox games online through XB Online or Insignia, plus online play for PlayStation 2, GameCube and Wii, Dreamcast (DCNet) and Wii (WiiLink). |
+| 🎨 **Themes** | Pick a theme, wallpaper, highlight colour, menu music and sounds in Options. |
+| 📖 **Manuals and settings** | Open a game's manual from its page, and use Recommended Settings for games that play better with a tweak. |
+| 🙈 **Hide games** | Hide Game takes a game, or one copy of it, off your shelf without deleting anything. |
 | 🧰 **One setup program** | Run it once on a Windows PC, Mac (beta) or Linux PC and it installs everything on the console. |
 
 ## 🕹️ Supported systems
 
-**Nearly 100 systems.** Put each system's games in a folder named after it for the best results (file types that several
+**Over 100 systems.** Put each system's games in a folder named after it for the best results (file types that several
 systems share, like `.dsk` or `.bin`, are only read that way).
 
 | System | Plays in |
@@ -118,12 +123,13 @@ systems share, like `.dsk` or `.bin`, are only read that way).
 | Sega: Master System, SG-1000, Genesis, 32X, Game Gear, Pico; NEC: PC Engine, SuperGrafx; Atari: 2600, 5200, 7800, Lynx, Jaguar | RetroArch for Game Vault |
 | More consoles: Neo Geo Pocket, WonderSwan, ColecoVision, Intellivision, Vectrex, Channel F, Supervision, Odyssey 2, Arcadia 2001, Mega Duck | RetroArch for Game Vault |
 | Home computers: MSX / MSX2 / MSX2+ / turbo R, C64, VIC-20, Plus/4, Amiga, ZX Spectrum, ZX81, Atari ST, Atari 800, Apple II, Macintosh, Amstrad CPC, BBC Micro, Thomson, PC-88, PC-98, Sharp X1, X68000 | RetroArch for Game Vault |
-| Arcade (FinalBurn Neo and MAME sets, known by their .zip name), Sega Model 3 | RetroArch for Game Vault |
+| Arcade (FinalBurn Neo and MAME sets, known by their .zip name), Sega Model 3, Hyper Neo Geo 64 | RetroArch for Game Vault |
 | PC games: DOS, ScummVM adventures, Doom, Quake, Wolfenstein 3D, Cave Story, RPG Maker 2000/2003, Infocom text adventures | RetroArch for Game Vault |
 | Homebrew: PICO-8, CHIP-8, Arduboy, TIC-80, WASM-4, LowRes NX, Vircon32, Uzebox | RetroArch for Game Vault |
 | Flash games | Game Vault · Flash (ours, based on Ruffle) |
 | OpenBOR beat 'em ups | Game Vault · OpenBOR (ours, based on OpenBOR) |
-| Windows arcade games (early test) | Game Vault · Arcade (ours) |
+| TeknoParrot: Windows arcade games (early) | Game Vault · Arcade (ours) |
+| Java phone games (.jar) and Old School RuneScape | Game Vault · Java (ours, with FreeJ2ME-Plus and RuneLite) |
 | Stream games from your PC (Sunshine) | Moonlight for Xbox |
 
 ## 🎮 Supported consoles
@@ -162,8 +168,9 @@ All of them need **Developer Mode**. Game Vault does not run in retail mode.
      step-by-step guide: **[docs/LINUX-SETUP.md](docs/LINUX-SETUP.md)**.
 4. Type in the console's address, user name and password. The setup installs Game Vault, xemu and the
    emulators, and moves over anything you already had in the older RetroArch or XBSX2 apps.
-5. In **Dev Home**, highlight each new app, press **Menu → View details**, and set **App type** to **Game**.
-   This matters: as an *App*, the Xbox gives it too little memory to emulate anything.
+5. In **Dev Home**, highlight each new app and press **Menu → View details**. If **App type** says **App**, set it
+   to **Game** (the setup turns on Dev Home's "treat apps as games" setting, so most already say Game). This
+   matters: as an *App*, the Xbox gives it too little memory to emulate anything.
 6. Start Game Vault and plug in your USB drive. From then on, press **RT** in Game Vault to update.
 
 Doing it by hand instead, or building from source: see **[docs/DEVELOPER.md](docs/DEVELOPER.md)**.
@@ -181,7 +188,7 @@ Doing it by hand instead, or building from source: see **[docs/DEVELOPER.md](doc
 | LT (in an Xbox game's details) | Auto quality on or off. On (the default): when the console can't keep up at your render scale, xemu steps it down for a while and says so on screen. Off: your render scale exactly, for testing high upscaling. Changing the scale in xemu's own menu also leaves it as you set it for that session |
 | B | Back |
 | Menu | **Options**: language (English, Português, Español, Français, Deutsch, Italiano; follows the console by itself), problem reports on or off (see [Privacy](#-privacy-what-game-vault-sends)), console name, network games, updates, the disc in the drive, look for games again |
-| Shortcuts | Y look for games again, View the disc in the drive, RT updates, LT network games |
+| Shortcuts | Y Search, View the disc in the drive, RT updates, LT network games |
 
 **In xemu (original Xbox)**
 
@@ -325,7 +332,7 @@ Game Vault is one launcher plus emulators built to work with it. **Install [Game
 | [Compatibility list](https://skitzellez.github.io/game-vault-compatibility/) | How games run, from real player reports | Any browser |
 | [Free games](https://github.com/skitzellez/game-vault-free-games) | Freeware and shareware for the FREE GAMES tab | Game Vault |
 | [Game Vault · Web](https://github.com/skitzellez/Web-GameVault) | Websites from the WEB menu, with the controller | Xbox Series X&#124;S |
-| [Game Vault · Java](https://github.com/skitzellez/Java-GameVault) | Old School RuneScape through RuneLite (beta) | Xbox Series X&#124;S |
+| [Game Vault · Java](https://github.com/skitzellez/Java-GameVault) | Java phone games, and Old School RuneScape through RuneLite (beta) | Xbox Series X&#124;S |
 | [Fallout 1in2 for Xbox](https://github.com/skitzellez/Fallout1in2-Xbox) | The original Fallout, made for the controller | Xbox Series X&#124;S |
 | [Game Vault updates](https://github.com/skitzellez/game-vault-updates) | Update data Game Vault reads when it starts | Game Vault |
 
@@ -374,6 +381,8 @@ Thank you for playing. 💙
   installed and never ships it. Thanks for adding the launch link.
 - [Moonlight for Xbox](https://github.com/TheElixZammuto/moonlight-xbox) by TheElixZammuto (GPL-3.0), installed by the
   setup from its own releases (not included in ours).
+- Game Vault · Java runs Microsoft's build of [OpenJDK](https://www.microsoft.com/openjdk), with
+  [RuneLite](https://runelite.net) for Old School RuneScape and [FreeJ2ME-Plus](https://github.com/TASEmulators/freej2me-plus) for Java phone games.
 - [libsmb2](https://github.com/sahlberg/libsmb2) by Ronnie Sahlberg (LGPL-2.1) for network games, shipped as the
   separate `smb2.dll`; its source (version 6.2, with our build files) is attached to every release.
 
