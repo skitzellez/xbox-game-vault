@@ -93,6 +93,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 🌐 **Play online** | Original Xbox games online through XB Online or Insignia, plus online play for PlayStation 2, GameCube and Wii, and Dreamcast (DCNet), and Wii channels through WiiLink. |
 | 🎨 **Themes** | Pick a theme, wallpaper, highlight colour, menu music and sounds in Options. |
 | 📖 **Manuals and settings** | Open a game's manual from its page, and use Recommended Settings for games that play better with a tweak. |
+| 📦 **View Box** | See a game's cover full screen from its page, turn it over to read the back, and zoom in. |
 | 🙈 **Hide games** | Hide Game takes a game, or one copy of it, off your shelf without deleting anything. |
 | 🧰 **One setup program** | Run it once on a Windows PC, Mac (beta) or Linux PC and it installs everything on the console. |
 
@@ -275,6 +276,7 @@ Game Vault has no account of its own (you can sign in with Discord if you want),
 | Flashpoint Archive pictures (infinity.flashpointarchive.org) | The logo picture of a Flash game, asked for by Flashpoint's ID for it | When a Flash game without a cover is new to the library |
 | ScreenScraper (screenscraper.fr) | Game videos: the game's file name and name, with Game Vault's own app login (no account of yours), then the short clip of that game | Only when Game videos are on (Options > Look & sound; off by default), for the game you stop on, once |
 | ScreenScraper (screenscraper.fr) | Manuals: the game's file name, system and name, with Game Vault's own app login (no account of yours), then the manual (PDF) when you press Manual | When you open a game's page with no manual on your drives, once per game |
+| ScreenScraper (screenscraper.fr) | Back covers: the game's file name, system and name, with Game Vault's own app login (no account of yours), then the picture of the back of the box | When you open View Box on a game's page, once per game |
 | RetroAchievements (retroachievements.org) | Only if you sign in (Options > Saves & play > Achievements): your RetroAchievements name and password once, from your phone; then RetroArch uses the sign-in key it gets back to unlock achievements as you play. The password is never kept on the Xbox | Only after you signed in, while you play a RetroArch game |
 | Game Vault's Daily Challenge (cdn.gamevault.fyi), only if you are signed in to RetroAchievements | Which challenge is today's (asked with your RetroAchievements name, to show your rank and streak); after a leaderboard run of today's game: your RetroAchievements name, the score, which leaderboard and the game file's checksum. The server checks the score against your public RetroAchievements leaderboard entry, and the board shows your RetroAchievements name | When you open the DAILY CHALLENGE tab, and after you play today's challenge |
 | Microsoft (download.xbox.com) | Box art of Xbox 360 games, asked for by the game's ID | When a 360 game is new to the library |
@@ -370,8 +372,9 @@ Thank you for playing. 💙
   [EmuTOS](https://emutos.sourceforge.io) (Atari ST, GPL-2.0) and [C-BIOS](https://cbios.sourceforge.net) (MSX, BSD).
 - Title data from GameTDB and the libretro database (Redump lists), box art from the libretro thumbnail server.
 - Game info (genres, years, players, ratings, descriptions), game page backgrounds, logos and screenshots, and more box art from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com).
-- Flash game pictures from the [Flashpoint Archive](https://flashpointarchive.org), and game videos from
+- Flash game pictures from the [Flashpoint Archive](https://flashpointarchive.org), and game videos, manuals and back covers from
   [ScreenScraper](https://www.screenscraper.fr).
+- Arcade title screens from [progetto-SNAPS](https://www.progettosnaps.net) by AntoPISA.
 - Achievements by [RetroAchievements](https://retroachievements.org).
 - Live Insignia player counts and open lobbies from [xb.live](https://xb.live) by **BeLieVeDxKiLLeR**.
 - The [Orbitron](https://github.com/theleagueof/orbitron) font (SIL Open Font License).
