@@ -79,7 +79,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 🖼️ **Box art and names** | Filled in by themselves, with a neat made-up box for the rare game no one has a cover for. |
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone, and the Achievements tab shows the picks of the week and month, your last unlocks, the ones you are closest to, and the Game Vault leaderboard. |
 | 📅 **Daily Challenge** | One classic game a day for everyone, with a RetroAchievements leaderboard: beat the score, climb the top 10 and keep your streak going. |
-| 💬 **Chat** | Talk to other players in the CHAT tab: ready-made messages that everyone reads in their own language, or type your own with emojis. React to any message with an emoji. Reading is open to all; writing needs the Discord sign-in. Never shown in Kid mode. |
+| 💬 **Chat** | Talk to other players in the CHAT tab: ready-made messages that everyone reads in their own language, or type your own with emojis. React to any message with an emoji. Reading is open to all; to write, press X in the tab, scan the QR code with your phone and sign in with Discord. Never shown in Kid mode. |
 | 📚 **Collections** | The COLLECTIONS tab groups your games by genre, decade, players and rating, plus the ones you never played. |
 | ⏱️ **Play time and stats** | Every game shows how long you played it; Your stats shows your most played games and systems. |
 | ⏪ **Save states** | Press LT in a game's details to start right from one of your save states, with a picture of each. |
