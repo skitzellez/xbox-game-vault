@@ -79,6 +79,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 🖼️ **Box art and names** | Filled in by themselves, with a neat made-up box for the rare game no one has a cover for. |
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone, and the Achievements tab shows the picks of the week and month, your last unlocks, the ones you are closest to, and the Game Vault leaderboard. |
 | 📅 **Daily Challenge** | One classic game a day for everyone, with a RetroAchievements leaderboard: beat the score, climb the top 10 and keep your streak going. |
+| 💬 **Chat** | Talk to other players in the CHAT tab: ready-made messages that everyone reads in their own language, or type your own. Reading is open to all; writing needs the Discord sign-in. Never shown in Kid mode. |
 | 📚 **Collections** | The COLLECTIONS tab groups your games by genre, decade, players and rating, plus the ones you never played. |
 | ⏱️ **Play time and stats** | Every game shows how long you played it; Your stats shows your most played games and systems. |
 | ⏪ **Save states** | Press LT in a game's details to start right from one of your save states, with a picture of each. |
@@ -280,6 +281,7 @@ Game Vault has no account of its own (you can sign in with Discord if you want),
 | RetroAchievements (retroachievements.org) | Only if you sign in (Options > Saves & play > Achievements): your RetroAchievements name and password once, from your phone; then RetroArch uses the sign-in key it gets back to unlock achievements as you play. The password is never kept on the Xbox | Only after you signed in, while you play a RetroArch game |
 | Game Vault's Daily Challenge (cdn.gamevault.fyi), only if you are signed in to RetroAchievements | Which challenge is today's (asked with your RetroAchievements name, to show your rank and streak); after a leaderboard run of today's game: your RetroAchievements name, the score, which leaderboard and the game file's checksum. The server checks the score against your public RetroAchievements leaderboard entry, and the board shows your RetroAchievements name | When you open the DAILY CHALLENGE tab, and after you play today's challenge |
 | Game Vault's Achievements tab (cdn.gamevault.fyi), only if you are signed in to RetroAchievements | Your RetroAchievements name, to get your last unlocks and the games you have nearly finished from your public RetroAchievements profile. **Only if you join the leaderboard:** your name and points are kept and shown to other players, with a one-way code made on your console, so only you can take your name off again. Leaving deletes them. How close you are to an achievement stays on the console | When you open the ACHIEVEMENTS tab, and when you join or leave |
+| Game Vault's chat (cdn.gamevault.fyi) | Reading: nothing about you; signed in with Discord, your console's sign-in key goes along so your own messages are marked. **Only if you write or report a message:** the message, the time, your Discord name (shown to everyone in the chat) and your Discord ID (never shown to other players). Deleted after 3 days, or at once with Delete Everything on gamevault.fyi/account. Links and phone numbers are refused, and players can report and block each other | Every 3 seconds, only while the CHAT tab is open |
 | RetroAchievements pictures (media.retroachievements.org) | The small pictures of the achievements shown in the Achievements tab (nothing about you) | The first time each one is shown |
 | Microsoft (download.xbox.com) | Box art of Xbox 360 games, asked for by the game's ID | When a 360 game is new to the library |
 | Your own PC or NAS (only the ones you add) | Signs in with the user name and password you typed on your phone, lists the shared folder, plays Xbox games straight from it, and copies other games to the console before they start | Only for network places you added (LT). The password stays on the Xbox, in the console's password vault: never in a file, a log or a report |
@@ -378,6 +380,7 @@ Thank you for playing. 💙
   [ScreenScraper](https://www.screenscraper.fr).
 - Arcade title screens from [progetto-SNAPS](https://www.progettosnaps.net) by AntoPISA.
 - Achievements by [RetroAchievements](https://retroachievements.org).
+- The chat's word filter is based on the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0), shortened and extended.
 - Live Insignia player counts and open lobbies from [xb.live](https://xb.live) by **BeLieVeDxKiLLeR**.
 - The [Orbitron](https://github.com/theleagueof/orbitron) font (SIL Open Font License).
 - LZMA SDK (public domain), UnRAR (freeware licence) and Project Nayuki's
