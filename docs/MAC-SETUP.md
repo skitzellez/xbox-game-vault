@@ -92,7 +92,9 @@ The setup asks a few questions in the Terminal window. Type the answer and press
 If it worked, you see **Connected: Xbox Series X** (or your model) in green.
 
 4. The setup lists what it will install or update, with sizes. It asks
-   **Download and install these now? [Y/n]**. Press **Return** (or type `y`) to go ahead.
+   Then it shows **Choose What to Install**, a list with every app ticked. Use the arrow keys to move and
+   **Space** to untick what you don't want (**A** ticks or unticks all), then press **Return**.
+   Game Vault itself is always installed. **Q** quits without installing anything.
 5. Each app is downloaded and then sent to the Xbox. Large ones (RetroArch) take a few minutes each. Leave the
    Terminal window open and the Xbox on.
 6. **BIOS files.** The setup asks for a folder or drive with BIOS files from consoles you own. These are only

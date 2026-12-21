@@ -20,6 +20,8 @@ FILES = [
     ("setup-helper.js", False),
     ("files/openbios.bin", False),
     ("files/SwanStation.opt", False),
+    # Flycast arcade buttons (NAOMI / Atomiswave): L3 Test, View Coin, R3 menu - put in only when the player has none
+    ("files/flycast-arcade.cfg", False),
     ("files/OpenBIOS-copyright.txt", False),
 ]
 UNIX = (".sh", ".command", ".js")

@@ -1,11 +1,11 @@
-# Copyright (c) 2026 Skitzelles - part of Game Vault, https://github.com/skitzellez/xbox-game-vault
+﻿# Copyright (c) 2026 Skitzelles - part of Game Vault, https://github.com/skitzellez/xbox-game-vault
 # PolyForm Noncommercial License 1.0.0: not for sale, and this notice stays in every copy.
 # Game Vault all-in-one setup for an Xbox Series X|S or Xbox One in Dev Mode. Run it on a Windows PC that is
 # on the same network as the console (double-click "Install Game Vault.bat").
 #
 # What it does, through the console's Device Portal:
 #   1. installs or updates Game Vault and xemu (from their GitHub releases) and the emulators Game Vault starts:
-#      RetroArch, Dolphin, XBSX2, PPSSPP, Flycast, (Series X|S) Xenia for Game Vault, and Moonlight for streaming
+#      RetroArch, Dolphin, XBSX2, PPSSPP (ours), Flycast, (Series X|S) Xenia, Cemu, Flash, OpenBOR, Flycast (NAOMI), RPCS3 (PS3), PS Vita and Visual Pinball for Game Vault, Web for Game Vault, and Moonlight for streaming
 #      games from your PC. On a Series X|S, RetroArch and XBSX2 are our own builds
 #      ("RetroArch for Game Vault", "XBSX2 for Game Vault": any USB drive works, saves live on it), and what the
 #      original RetroArch / XBSX2 apps held (settings, saves, states, BIOS files, memory cards) is copied over;
@@ -23,7 +23,10 @@
 #   -Yes                 do not ask for confirmation
 param(
     [string]$Console, [string]$User, [string]$Password, [string]$BiosFolder,
-    [string[]]$Skip = @(), [string[]]$Force = @(), [switch]$Yes
+    [string[]]$Skip = @(), [string[]]$Force = @(), [switch]$Yes,
+    # old switches, still taken so older shortcuts work: the PC's hourly update task is gone (Game Vault updates
+    # itself and its emulators on the console now); every run removes the task, -RemoveAutoUpdate only does that
+    [switch]$AutoUpdate, [switch]$NoAutoUpdate, [switch]$RemoveAutoUpdate
 )
 $ErrorActionPreference = "Stop"
 # started through the .bat file, "-Skip A,B" arrives as one piece of text
@@ -39,6 +42,25 @@ Remove-Item -LiteralPath $jar -ErrorAction SilentlyContinue      # a stale cooki
 function Json($text) { if ($text) { (($text | Out-String) | ConvertFrom-Json) } }
 function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
 function Head($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan }
+# A Windows program's error text (icacls "Access is denied") must not end the setup: with $ErrorActionPreference
+# "Stop", Windows PowerShell 5.1 turns any line a program writes to its error output into a stop (a player's setup
+# ended at step 6, YouTube 11-24, before steps 7 and 8). cmd puts the error lines in with the rest instead.
+function Run([string]$line) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+    try { cmd /c "$line 2>&1" } catch { } finally { $ErrorActionPreference = $prev }
+}
+
+# ---------------------------------------------------------------------------------------------------
+# The PC's automatic updates (a scheduled task, 2026-11-13 to 11-25) are retired: Game Vault now updates itself and
+# its emulators on the console (Options > Console > Automatic Updates). Every run takes the old task and its saved
+# console password off this PC.
+$autoDir = Join-Path $env:LOCALAPPDATA "GameVaultSetup\autoupdate"
+$autoTask = "Game Vault automatic updates"
+Run "schtasks.exe /Delete /TN `"$autoTask`" /F" | Out-Null
+Run "schtasks.exe /Delete /TN `"$autoTask (sign-in)`" /F" | Out-Null
+Remove-Item -LiteralPath $autoDir -Recurse -Force -ErrorAction SilentlyContinue
+if ($AutoUpdate) { exit 0 }
+if ($RemoveAutoUpdate) { Say "The PC's automatic updates are off (Game Vault updates itself on the console now)." "Green"; exit 0 }
 
 Say ""
 Say "Game Vault setup, by Skitzelles" "White"
@@ -54,6 +76,9 @@ if (-not $Console) {
 }
 $Console = ($Console -replace '^https?://', '') -replace '[:/].*$', ''
 if (-not $User) { $User = Read-Host "Device Portal user name" }
+# Game Vault Setup.exe hands the password over in the environment (never on the command line, where other programs
+# could read it)
+if (-not $Password -and $env:GV_SETUP_PASSWORD) { $Password = $env:GV_SETUP_PASSWORD; $env:GV_SETUP_PASSWORD = $null }
 if (-not $Password) {
     $sec = Read-Host "Device Portal password" -AsSecureString
     $Password = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
@@ -85,6 +110,7 @@ if (-not $info -or -not $info.Platform) {
 Say "Connected: $($info.Platform) `"$($info.ComputerName)`"" "Green"
 $series = $info.Platform -match "Series"
 
+
 # Dev Home's "treat UWP apps as games by default" (Device Portal setting DefaultUWPContentTypeToGame): apps
 # installed after it is on (and the console restarted) start as type Game with full memory, instead of the
 # player changing App type by hand for each. Nothing else on the console changes.
@@ -103,7 +129,14 @@ try {
 } catch { }
 
 function Packages { (Json (Portal "$B/api/app/packagemanager/packages")).InstalledPackages }
-function Installed($prefix) { Packages | Where-Object { $_.PackageFullName -like "$prefix*" } | Select-Object -First 1 }
+# the NEWEST copy: right after an update the console lists the old version next to the new one, and starting the old
+# one never hands the new one to the player (Game Vault then shows the update again and again, 2026-11-17)
+# (Game Vault itself is asked for with the "_" after its name: the PS1 app is GamerDad.GameVaultPS1)
+function Installed($prefix) {
+    Packages | Where-Object { $_.PackageFullName -like "$prefix*" } |
+        Sort-Object { [version]("{0}.{1}.{2}.{3}" -f $_.Version.Major, $_.Version.Minor, $_.Version.Build, $_.Version.Revision) } -Descending |
+        Select-Object -First 1
+}
 
 # ---------------------------------------------------------------------------------------------------
 # Downloads. A finished download leaves a ".ok" file next to it, so an interrupted one is fetched again.
@@ -117,7 +150,7 @@ function Fetch($url, $name) {
     Set-Content -LiteralPath "$file.ok" -Value $url
     return $file
 }
-function Releases($repo, $count = 5) {   # $count: a shared download repository holds many projects
+function Releases($repo, $count = 30) {   # $count: a shared download repository holds many projects
     $json = curl.exe -sL -m 30 -H "User-Agent: GameVaultSetup" "https://api.github.com/repos/$repo/releases?per_page=$count"
     $r = Json $json
     if (-not $r -or ($r -isnot [array] -and $r.message -and -not $r.tag_name)) { throw "could not read the release list of $repo (GitHub may be limiting requests; try again in an hour)" }
@@ -126,8 +159,9 @@ function Releases($repo, $count = 5) {   # $count: a shared download repository 
     return @($r | Sort-Object { $_.published_at } -Descending)
 }
 # Newest release of a GitHub project that has a file matching $pattern: its version text and download address.
-function FromGitHub($repo, $pattern, $count = 5) {
-    foreach ($rel in (Releases $repo $count)) {
+# Test releases (pre-releases) are skipped: a test Xenia build was the newest release for hours on 10-27.
+function FromGitHub($repo, $pattern, $count = 30) {
+    foreach ($rel in (Releases $repo $count | Where-Object { -not $_.prerelease })) {
         $a = $rel.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1
         if ($a) {
             $ver = if ($a.name -match '(\d+(\.\d+)+)') { $Matches[1] } else { $rel.tag_name -replace '^[^\d]*', '' }
@@ -138,9 +172,14 @@ function FromGitHub($repo, $pattern, $count = 5) {
 }
 
 $components = @(
-    @{ Key = "GameVault"; Title = "Game Vault (the launcher)"; Prefix = "GamerDad.GameVault"; Game = $true
+    @{ Key = "GameVault"; Title = "Game Vault (the launcher)"; Prefix = "GamerDad.GameVault_"; Game = $true
        Get = { FromGitHub "skitzellez/xbox-game-vault" '^GameVault_.*x64\.appx$' } },
-    @{ Key = "xemu"; Title = "xemu (original Xbox)"; Prefix = "GamerDad.Xemu"; Game = $true
+    # Original Xbox: xbased for Game Vault (Series X|S only, crazyriddler's emulator), the main one since 0.16.1.3203;
+    # xemu stays as the backup for what xbased doesn't do yet
+    @{ Key = "xbased"; Title = "xbased for Game Vault (original Xbox)"; Prefix = "GamerDad.xbased"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/xbased-GameVault" '^xbasedForGameVault_.*_x64\.appx$' } },
+    @{ Key = "xemu"; Title = "xemu (original Xbox, backup)"; Prefix = "GamerDad.Xemu"; Game = $true
        Get = { FromGitHub "skitzellez/xemu-uwp" '^Xemu_.*x64\.appx$' } },
     # Xbox 360: Xenia for Game Vault (Series X|S only): our build of DanP's Xenia Canary port. It reads 360 games
     # from any USB drive through Game Vault and makes its own profile.
@@ -156,13 +195,58 @@ $components = @(
     # crash back to Dev Home); its own link, so an original Dolphin installed by hand stays as it is.
     @{ Key = "Dolphin"; Title = "Dolphin for Game Vault (GameCube, Wii)"; Prefix = "GamerDad.DolphinForGameVault"; Game = $true
        Get = { FromGitHub "skitzellez/Dolphin-GameVault" '^DolphinForGameVault_.*_x64\.appx$' } },
+    # Wii U: Cemu for Game Vault (Series X|S only): built on PrismFox67's Xbox port of Cemu (MPL-2.0)
+    @{ Key = "Cemu"; Title = "Cemu for Game Vault (Wii U)"; Prefix = "GamerDad.CemuForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Cemu-GameVault" '^CemuForGameVault_.*_x64\.appx$' } },
+    # Flash games: Flash for Game Vault (Ruffle in the console's web engine), tested on Series X|S only
+    @{ Key = "Flash"; Title = "Flash for Game Vault (Flash games)"; Prefix = "GamerDad.FlashForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Flash-GameVault" '^FlashForGameVault_.*_x64\.appx$' } },
+    # OpenBOR beat 'em ups: OpenBOR for Game Vault, tested on Series X|S only
+    @{ Key = "OpenBOR"; Title = "OpenBOR for Game Vault (beat 'em up games)"; Prefix = "GamerDad.OpenBORForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/OpenBOR-GameVault" '^OpenBORForGameVault_.*_x64\.appx$' } },
+    # Websites from Game Vault's WEB menu: Web for Game Vault (the console's web engine, played with the controller)
+    @{ Key = "Web"; Title = "Web for Game Vault (websites in the WEB menu)"; Prefix = "GamerDad.WebForGameVault"
+       Get = { FromGitHub "skitzellez/Web-GameVault" '^WebForGameVault_.*_x64\.appx$' } },
+    # NAOMI, NAOMI 2 and Atomiswave arcade games: Flycast for Game Vault (NAOMI 2 at full speed, the BIOS found on
+    # the games drive), tested on Series X|S only. Dreamcast games stay with Flycast below.
+    @{ Key = "FlycastGV"; Title = "Flycast for Game Vault (NAOMI and Atomiswave arcade games)"; Prefix = "GamerDad.FlycastForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Flycast-GameVault" '^FlycastForGameVault_.*_x64\.appx$' } },
+    # PlayStation 3: RPCS3 for Game Vault (Series X|S only). Was only on the phone update page; owner 2026-11-13:
+    # "add everything to the setup ... so its SUPER SIMPLE".
+    @{ Key = "RPCS3"; Title = "RPCS3 for Game Vault (PlayStation 3)"; Prefix = "GamerDad.RPCS3ForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/RPCS3-GameVault" '^RPCS3ForGameVault_.*_x64\.appx$' } },
+    # PlayStation Vita: Game Vault · PS Vita (our build of Vitox / Vita3K; Series X|S only), 2026-11-13
+    @{ Key = "Vita"; Title = "Game Vault · PS Vita (PlayStation Vita)"; Prefix = "GamerDad.VitaForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Vita-GameVault" '^VitaForGameVault_.*_x64\.appx$' } },
+    # Pinball tables (.vpx): Game Vault · Visual Pinball (Visual Pinball X with PinMAME), tested on Series X|S only
+    @{ Key = "VPinball"; Title = "Game Vault · Visual Pinball (pinball tables)"; Prefix = "GamerDad.VPinballForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/VPinball-GameVault" '^VPinballForGameVault_.*_x64\.appx$' } },
+    # Sega Saturn: Game Vault · Ymir (our Xbox build of Ymir, GPL-3.0), tested on Series X|S only
+    @{ Key = "Ymir"; Title = "Game Vault · Ymir (Sega Saturn)"; Prefix = "GamerDad.YmirForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Ymir-GameVault" '^YmirForGameVault_.*_x64\.appx$' } },
+    # Nintendo 3DS: Game Vault · Azahar (our Xbox build of Azahar, GPL-2.0), tested on Series X|S only
+    @{ Key = "Azahar"; Title = "Game Vault · Azahar (Nintendo 3DS)"; Prefix = "GamerDad.AzaharForGameVault"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/Azahar-GameVault" '^AzaharForGameVault_.*_x64\.appx$' } },
+    # PlayStation: Game Vault · PS1 (our Xbox build of DuckStation's GPL-3.0 code), tested on Series X|S only
+    @{ Key = "PS1"; Title = "Game Vault · PS1 (PlayStation)"; Prefix = "GamerDad.GameVaultPS1"; Game = $true
+       SeriesOnly = $true
+       Get = { FromGitHub "skitzellez/PS1-GameVault" '^GameVaultPS1_.*_x64\.appx$' } },
     @{ Key = "XBSX2"; Title = "XBSX2 (PlayStation 2)"; Game = $true
        Prefix = $(if ($series) { "GamerDad.XBSX2ForGameVault" } else { "595c25f0-b370-4d7a-9b14-3027fbd69ecf" })
        Get = { if ($series) { FromGitHub "skitzellez/XBSX2-GameVault" '^XBSX2-for-GameVault_.*\.msixbundle$' }
                else { FromGitHub "XboxEmulationHub/XBSX2" 'SSE4\.msixbundle$' } } },
-    @{ Key = "PPSSPP"; Title = "PPSSPP (PSP)"; Prefix = "0ad29e1a-1069-4cf5-8c97-620892505f0c"; Game = $true
-       Get = { $tag = ((Releases "hrydgard/ppsspp") | Where-Object { -not $_.prerelease } | Select-Object -First 1).tag_name -replace '^v', ''
-               @{ Url = "https://www.ppsspp.org/files/$($tag -replace '\.', '_')/ppsspp_uwp.zip"; Name = "ppsspp_uwp_$tag.zip"; Version = $tag; Size = 28; Zip = $true } } },
+    # PSP: PPSSPP for Game Vault (our build of PPSSPP, GPL-2.0+), its own app next to the original PPSSPP
+    @{ Key = "PPSSPP"; Title = "PPSSPP for Game Vault (PSP)"; Prefix = "GamerDad.PPSSPPForGameVault"; Game = $true
+       Get = { FromGitHub "skitzellez/PPSSPP-GameVault" '^PPSSPPForGameVault_.*_x64\.appx$' } },
     @{ Key = "Flycast"; Title = "Flycast (Dreamcast)"; Prefix = "AF75D068-D5AC-3D3C-B52A-2791C2F3491A"; Game = $true
        Get = { FromGitHub "flyinghead/flycast" '^flycast-.*\.appx$' } },
     # Moonlight (TheElixZammuto/moonlight-xbox, GPL-3.0, not ours): streams games from a PC running Sunshine or
@@ -190,6 +274,10 @@ foreach ($c in $components) {
     $haveVer = if ($have) { "{0}.{1}.{2}.{3}" -f $have.Version.Major, $have.Version.Minor, $have.Version.Build, $have.Version.Revision } else { "" }
     # "2.7" on the download page and "2.7.1.0" on the console are the same release
     $same = $have -and (($src.Version -eq "") -or $haveVer.StartsWith($src.Version))
+    # a newer one than the download (a test build) stays: the console refuses an older version anyway
+    if ($have -and -not $same) {
+        try { if ([version]$haveVer -gt [version](($src.Version -replace '[^0-9.]', '') -replace '\.+$', '')) { $same = $true } } catch { }
+    }
     if ($same -and ($Force -notcontains $c.Key)) {
         Say ("   {0,-52} already installed ({1})" -f $c.Title, $haveVer) "DarkGray"
     } else {
@@ -198,9 +286,128 @@ foreach ($c in $components) {
         $plan += @{ C = $c; Src = $src; New = -not $have }
     }
 }
+# Choose what to install. Windows: a small window with a tick box per app, all ticked; untick, then Install.
+# If the window cannot open (no desktop, an old .NET), the same choice by typing numbers in this window.
+# Game Vault itself is always installed when it is in the list: without the launcher nothing else starts.
+function PickWindow($plan) {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    $bg = [Drawing.Color]::FromArgb(20, 24, 31); $card = [Drawing.Color]::FromArgb(30, 36, 46)
+    $fg = [Drawing.Color]::FromArgb(236, 240, 245); $dim = [Drawing.Color]::FromArgb(140, 150, 165)
+    $blue = [Drawing.Color]::FromArgb(47, 124, 246)
+    $font = New-Object Drawing.Font("Segoe UI", 10)
+
+    $f = New-Object Windows.Forms.Form
+    $f.Text = "Game Vault Setup"; $f.BackColor = $bg; $f.ForeColor = $fg; $f.Font = $font
+    $f.FormBorderStyle = "FixedDialog"; $f.MaximizeBox = $false; $f.MinimizeBox = $false
+    $f.StartPosition = "CenterScreen"; $f.TopMost = $true; $f.AutoScaleMode = "Dpi"
+    $f.ClientSize = New-Object Drawing.Size(620, 600)
+
+    $h = New-Object Windows.Forms.Label
+    $h.Text = "Choose What to Install"; $h.Font = New-Object Drawing.Font("Segoe UI Semibold", 16)
+    $h.AutoSize = $true; $h.Location = New-Object Drawing.Point(24, 18)
+    $s = New-Object Windows.Forms.Label
+    $s.Text = "Untick what you don't want. Run the setup again to add more later."
+    $s.ForeColor = $dim; $s.AutoSize = $true; $s.Location = New-Object Drawing.Point(26, 58)
+
+    $list = New-Object Windows.Forms.Panel
+    $list.Location = New-Object Drawing.Point(24, 90); $list.Size = New-Object Drawing.Size(572, 410)
+    $list.BackColor = $card; $list.AutoScroll = $true
+
+    $total = New-Object Windows.Forms.Label
+    $total.ForeColor = $dim; $total.AutoSize = $true; $total.Location = New-Object Drawing.Point(26, 512)
+
+    $boxes = @()
+    $y = 10
+    foreach ($p in $plan) {
+        $cb = New-Object Windows.Forms.CheckBox
+        $cb.Text = $p.C.Title; $cb.Checked = $true; $cb.AutoSize = $false
+        $cb.Location = New-Object Drawing.Point(14, $y); $cb.Size = New-Object Drawing.Size(400, 26)
+        $cb.Tag = $p; $cb.ForeColor = $fg; $cb.FlatStyle = "Flat"; $cb.Cursor = "Hand"
+        $note = New-Object Windows.Forms.Label
+        $note.ForeColor = $dim; $note.AutoSize = $false; $note.TextAlign = "MiddleRight"
+        $note.Location = New-Object Drawing.Point(410, $y); $note.Size = New-Object Drawing.Size(130, 26)
+        $kind = if ($p.New) { "New" } else { "Update" }
+        $note.Text = "$kind  $($p.Src.Size) MB"
+        if ($p.C.Key -eq "GameVault") { $cb.AutoCheck = $false; $cb.Cursor = "Default"; $note.Text = "Always Installed" }
+        $list.Controls.Add($cb); $list.Controls.Add($note)
+        $boxes += $cb
+        $y += 32
+    }
+    $count = {
+        $on = @($boxes | Where-Object { $_.Checked })
+        $mb = ($on | ForEach-Object { [int]$_.Tag.Src.Size } | Measure-Object -Sum).Sum
+        $total.Text = "{0} of {1} selected, about {2:N0} MB" -f $on.Count, $boxes.Count, $mb
+        $go.Enabled = $on.Count -gt 0
+    }
+
+    function Btn($text, $x, $w, $accent) {
+        $b = New-Object Windows.Forms.Button
+        $b.Text = $text; $b.FlatStyle = "Flat"; $b.Cursor = "Hand"
+        $b.Location = New-Object Drawing.Point($x, 548); $b.Size = New-Object Drawing.Size($w, 36)
+        $b.FlatAppearance.BorderColor = if ($accent) { $blue } else { $dim }
+        $b.BackColor = if ($accent) { $blue } else { $bg }; $b.ForeColor = $fg
+        $b
+    }
+    $all = Btn "Select All" 24 110 $false
+    $none = Btn "Select None" 144 110 $false
+    $cancel = Btn "Cancel" 366 110 $false
+    $go = Btn "Install" 486 110 $true
+    $all.Add_Click({ foreach ($b in $boxes) { if ($b.AutoCheck) { $b.Checked = $true } } })
+    $none.Add_Click({ foreach ($b in $boxes) { if ($b.AutoCheck) { $b.Checked = $false } } })
+    $cancel.DialogResult = "Cancel"; $go.DialogResult = "OK"
+    $f.AcceptButton = $go; $f.CancelButton = $cancel
+    foreach ($b in $boxes) { $b.Add_CheckedChanged($count) }
+    & $count
+    $f.Controls.AddRange(@($h, $s, $list, $total, $all, $none, $cancel, $go))
+    $f.Add_Shown({ $f.Activate(); $go.Focus() })
+
+    $r = $f.ShowDialog()
+    $keys = @($boxes | Where-Object { $_.Checked } | ForEach-Object { $_.Tag.C.Key })
+    $f.Dispose()
+    if ($r -ne "OK") { return ,@() }
+    return ,$keys
+}
+
+function PickTyped($plan) {
+    $pickable = @($plan | Where-Object { $_.C.Key -ne "GameVault" })
+    Say ""
+    for ($i = 0; $i -lt $pickable.Count; $i++) { Say ("   {0,2}. {1}" -f ($i + 1), $pickable[$i].C.Title) "White" }
+    if ($plan | Where-Object { $_.C.Key -eq "GameVault" }) { Say "   Game Vault (the launcher) is always installed." "DarkGray" }
+    while ($true) {
+        $s = (Read-Host "Type the numbers you want, like 1,3,5 or 2-6 (Enter = all, N = none)").Trim()
+        if (-not $s) { return ,@($plan | ForEach-Object { $_.C.Key }) }
+        if ($s -match '^[nN]') { return ,@() }
+        $want = @(); $bad = $false
+        foreach ($part in ($s -split '[,; ]+' | Where-Object { $_ })) {
+            if ($part -match '^(\d+)-(\d+)$') { $want += [int]$Matches[1]..[int]$Matches[2] }
+            elseif ($part -match '^\d+$') { $want += [int]$part }
+            else { $bad = $true }
+        }
+        if ($bad -or ($want | Where-Object { $_ -lt 1 -or $_ -gt $pickable.Count })) {
+            Say "   Please use numbers from 1 to $($pickable.Count)." "Yellow"; continue
+        }
+        return ,(@("GameVault") + @($want | ForEach-Object { $pickable[$_ - 1].C.Key }))
+    }
+}
+
 if ($plan.Count -and -not $Yes) {
-    $a = Read-Host "Download and install these now? [Y/n]"
-    if ($a -match '^[nN]') { $plan = @() }
+    Say ""
+    $keep = $null
+    try {
+        Say "   A window opened: tick the ones you want, then click Install." "White"
+        $keep = PickWindow $plan
+    } catch {
+        Say "   (the choice window could not open: $($_.Exception.Message))" "DarkGray"
+        $keep = PickTyped $plan
+    }
+    # Cancel (or N) installs nothing at all, Game Vault included
+    $plan = @($plan | Where-Object { $keep -contains $_.C.Key })
+    if ($plan.Count) {
+        Say "   Installing:" "White"
+        foreach ($p in $plan) { Say "      $($p.C.Title)" "White" }
+        Say "   Anything left out can be added later: run this setup again." "DarkGray"
+    } else { Say "   Nothing chosen, so nothing is installed." "Yellow" }
 }
 
 # The Visual C++ runtime package every one of these apps depends on. It comes inside PPSSPP's official
@@ -208,7 +415,15 @@ if ($plan.Count -and -not $Yes) {
 $vclibs = $null
 function VcLibs {
     if ($script:vclibs) { return $script:vclibs }
-    $pp = & ($components | Where-Object { $_.Key -eq "PPSSPP" }).Get
+    # the newer runtime first (14.0.33519, Windows SDK copy kept on its own release): XBSX2 2.0.9.14+ needs it, and
+    # PPSSPP's copy is the older 14.0.30704 (the PS2 update was refused on consoles that only had that one)
+    try {
+        $script:vclibs = Fetch "https://github.com/skitzellez/xbox-game-vault/releases/download/runtime-vclibs/Microsoft.VCLibs.x64.14.00.appx" "Microsoft.VCLibs.x64.14.00-33519.appx"
+        return $script:vclibs
+    } catch { Say "   (the newer runtime could not be downloaded; using PPSSPP's copy)" }
+    # the original PPSSPP's download (not installed any more: Game Vault has its own PPSSPP)
+    $tag = ((Releases "hrydgard/ppsspp") | Where-Object { -not $_.prerelease } | Select-Object -First 1).tag_name -replace '^v', ''
+    $pp = @{ Url = "https://www.ppsspp.org/files/$($tag -replace '\.', '_')/ppsspp_uwp.zip"; Name = "ppsspp_uwp_$tag.zip" }
     $dir = Unpack (Fetch $pp.Url $pp.Name)
     $script:vclibs = (Get-ChildItem -LiteralPath $dir -Recurse -Filter "Microsoft.VCLibs.x64*.appx" | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1).FullName
     return $script:vclibs
@@ -267,6 +482,41 @@ foreach ($p in $plan) {
     } catch { Say "   FAILED: $($_.Exception.Message)" "Red"; $failed += $c.Title }
 }
 
+function StartApp($p) {
+    $tok = Token
+    Portal -X POST -H "X-CSRF-Token: $tok" -H "Content-Length: 0" "$B/api/taskmanager/app?appid=$(B64 $p.PackageRelativeId)&package=$(B64 $p.PackageFullName)" -o NUL
+}
+function StopApp($p) {
+    $tok = Token
+    Portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/taskmanager/app?package=$(B64 $p.PackageFullName)" -o NUL
+}
+function B64($s) { [uri]::EscapeDataString([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s))) }
+# $false only when the console lists the app for its own DefaultAccount and no player account
+function ReadyForPlayer($p) {
+    $users = @($p.RegisteredUsers)
+    if (-not $p.RegisteredUsers) { return $true }
+    return [bool]($users | Where-Object { $_.UserDisplayName -notmatch 'DefaultAccount$' })
+}
+
+# A Device Portal install is ready only for the console's own account until the app is started once; until then
+# Game Vault cannot start it for the player (the console says 0x80070002). One start through the portal does it.
+# Also every emulator that was ALREADY on the console but is still only the console's own (an install by an older
+# setup, the old hourly PC update or a phone; 11-25 the owner's Flash, OpenBOR and Visual Pinball showed as "not installed").
+foreach ($c in $components) {
+    if (-not $c.Game -or $c.Key -eq "GameVault" -or ($firstStart | Where-Object { $_.Key -eq $c.Key })) { continue }
+    $p = Installed $c.Prefix
+    if ($p -and -not (ReadyForPlayer $p)) { $firstStart += $c }
+}
+foreach ($c in $firstStart) {
+    $p = Installed $c.Prefix
+    if (-not $p) { continue }
+    Say "   starting $($c.Title) once so the console makes it ready for you" "DarkGray"
+    StartApp $p
+    Start-Sleep -Seconds 10
+    StopApp $p
+}
+
+
 # ---------------------------------------------------------------------------------------------------
 # Files into an app's own folder on the console.
 function Enc($path) { ($path -split '\\' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '%5C' }
@@ -293,26 +543,6 @@ function PutFile($pfn, $dir, $file, $as) {
 }
 function Md5($file) { (Get-FileHash -LiteralPath $file -Algorithm MD5).Hash.ToLower() }
 
-function StartApp($p) {
-    $tok = Token
-    Portal -X POST -H "X-CSRF-Token: $tok" -H "Content-Length: 0" "$B/api/taskmanager/app?appid=$(B64 $p.PackageRelativeId)&package=$(B64 $p.PackageFullName)" -o NUL
-}
-function StopApp($p) {
-    $tok = Token
-    Portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/taskmanager/app?package=$(B64 $p.PackageFullName)" -o NUL
-}
-function B64($s) { [uri]::EscapeDataString([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s))) }
-
-# A Device Portal install is ready only for the console's own account until the app is started once; until then
-# Game Vault cannot start it for the player (the console says 0x80070002). One start through the portal does it.
-foreach ($c in $firstStart) {
-    $p = Installed $c.Prefix
-    if (-not $p) { continue }
-    Say "   starting $($c.Title) once so the console makes it ready for you" "DarkGray"
-    StartApp $p
-    Start-Sleep -Seconds 10
-    StopApp $p
-}
 function Items($pfn, $dir) {
     $j = Json (Portal -m 60 "$B/api/filesystem/apps/files?knownfolderid=LocalAppData&packagefullname=$pfn&path=$(Enc $dir)")
     if ($j -and $j.Items) { return @($j.Items) }
@@ -355,28 +585,49 @@ function CopyAppData($from, $to, [string[]]$names) {
 # would be replaced by the old app's). A mark in the new app's own storage says it was done, so a second
 # computer or a cleared cache never does it again. The new app's storage exists once it has run; its first
 # settings file makes way for the old one.
+#
+# Every app gets a line saying what happened: the step used to print its heading and nothing else when there was
+# nothing to move, and a player thought he had deleted his RetroArch files by accident (YouTube 11-24). An app
+# installed by an earlier run (or updated by Game Vault itself) still gets the old app's files once, but then
+# only the ones it does not have: its own settings stay.
 function MoveOver($key, $oldPrefix, $newPrefix, $title, $settingsDir, $settingsFile, [string[]]$names) {
-    if ($fresh -notcontains $key) { return }
-    $old = Installed $oldPrefix; $new = Installed $newPrefix
-    if (-not $old -or -not $new) { return }
-    $done = Join-Path $work "moved-$newPrefix.txt"
-    if (Test-Path -LiteralPath $done) { return }
-    if (Items $new.PackageFullName '\LocalState' | Where-Object { $_.Name -eq "gamevault-moved.txt" }) { return }
+    $new = Installed $newPrefix
+    if (-not $new) { return }   # not chosen in this setup
+    $old = Installed $oldPrefix
+    if (-not $old) { Say " - ${title}: the original app is not on this console, nothing to move" "DarkGray"; return }
+    # Moved over before: the old app is looked at again, but only files the new app does not have yet are added
+    # (memory cards, states and cheats a player made in the old app since then). Nothing of the new app's is
+    # replaced. (Discord 11-24: a player kept using the original XBSX2 and wanted those files in ours too.)
+    if (Items $new.PackageFullName '\LocalState' | Where-Object { $_.Name -eq "gamevault-moved.txt" }) {
+        Say " - ${title}: moved over before; adding anything new from the original app"
+        $n = CopyAppData $old $new $names
+        if ($n) { Say "   $n new files copied from the original app (your files in the new app were kept)" "Green" }
+        else { Say "   nothing new in the original app" "DarkGray" }
+        return
+    }
     Say " - $title"
+    $isFresh = $fresh -contains $key
     if (-not (Items $new.PackageFullName '\LocalState').Count) {
         StartApp $new; Start-Sleep -Seconds 12; StopApp $new; Start-Sleep -Seconds 2
+        $isFresh = $true   # never started: nothing of its own to keep
     }
-    $tok = Token
-    Portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/filesystem/apps/file?knownfolderid=LocalAppData&packagefullname=$($new.PackageFullName)&filename=$settingsFile&path=$(Enc $settingsDir)" -o NUL
+    if ($isFresh) {
+        $tok = Token
+        Portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/filesystem/apps/file?knownfolderid=LocalAppData&packagefullname=$($new.PackageFullName)&filename=$settingsFile&path=$(Enc $settingsDir)" -o NUL
+    }
     $n = CopyAppData $old $new $names
-    Say "   $n files copied from the original app (it stays installed; you can remove it in Dev Home)" "Green"
+    if ($n) {
+        Say "   $n files copied from the original app (it stays installed; you can remove it in Dev Home)" "Green"
+        if (-not $isFresh) { Say "   (your settings in the new app were kept; only files it did not have were added)" "DarkGray" }
+    } else { Say "   the original app had nothing to copy (no saves, states, settings or BIOS files)" "DarkGray" }
+    $done = Join-Path $work "moved-$newPrefix.txt"
     Set-Content -LiteralPath $done -Value (Get-Date)
     PutFile $new.PackageFullName '\LocalState' $done "gamevault-moved.txt" | Out-Null
 }
 if ($series) {
     Head "3b. Moving over what the original apps had"
     MoveOver "RetroArch" "1e4cf179-f3c2-404f-b9f3-cb2070a5aad8" "GamerDad.RetroArchForGameVault" "RetroArch: settings, saves, states, BIOS files" '\LocalState' "retroarch.cfg" @("retroarch.cfg", "config", "saves", "states", "system", "playlists")
-    MoveOver "XBSX2" "595c25f0-b370-4d7a-9b14-3027fbd69ecf" "GamerDad.XBSX2ForGameVault" "XBSX2: settings, BIOS files, memory cards, states" '\LocalState\inis' "PCSX2.ini" @("inis", "bios", "memcards", "sstates", "gamesettings", "inputprofiles")
+    MoveOver "XBSX2" "595c25f0-b370-4d7a-9b14-3027fbd69ecf" "GamerDad.XBSX2ForGameVault" "XBSX2: settings, BIOS files, memory cards, states, cheats" '\LocalState\inis' "PCSX2.ini" @("inis", "bios", "memcards", "sstates", "gamesettings", "inputprofiles", "cheats", "cheats_ws", "patches")
 }
 # every console: Dolphin for Game Vault takes the place of the original Dolphin (memory cards, Wii saves, states)
 MoveOver "Dolphin" "3143e227-cbe5-41c4-aaa9-cf40132a1b22" "GamerDad.DolphinForGameVault" "Dolphin: settings, memory cards, Wii saves, states" '\LocalState\Config' "Dolphin.ini" @("Config", "GC", "Wii", "StateSaves", "GameSettings")
@@ -385,8 +636,9 @@ Head "4. BIOS files"
 $ra = (Installed $(if ($series) { "GamerDad.RetroArchForGameVault" } else { "1e4cf179-f3c2-404f-b9f3-cb2070a5aad8" })).PackageFullName
 $xbsx2 = (Installed $(if ($series) { "GamerDad.XBSX2ForGameVault" } else { "595c25f0-b370-4d7a-9b14-3027fbd69ecf" })).PackageFullName
 $flycast = (Installed "AF75D068-D5AC-3D3C-B52A-2791C2F3491A").PackageFullName
+$flycastGV = (Installed "GamerDad.FlycastForGameVault").PackageFullName   # ours: NAOMI / Atomiswave
 $xemu = (Installed "GamerDad.Xemu").PackageFullName
-$vault = (Installed "GamerDad.GameVault").PackageFullName
+$vault = (Installed "GamerDad.GameVault_").PackageFullName
 $sys = '\LocalState\system'
 $status = @{}       # what Game Vault is told: system -> what is there
 
@@ -394,9 +646,23 @@ if (-not $BiosFolder) {
     Say "Some systems need BIOS files that are copyrighted and must come from consoles you own: PlayStation 2,"
     Say "Saturn and Sega CD. PlayStation and the original Xbox get free replacements (Xbox: offline play only;"
     Say "your own Xbox boot ROM and BIOS add online play)."
-    Say "If you have such files, type the folder or drive they are in (a USB stick, for example E:)."
-    $BiosFolder = Read-Host "Folder or drive to search, or just Enter to skip"
+    Say "If you have such files, type the folder or drive ON THIS PC they are in (a USB stick plugged into this PC,"
+    Say "for example E:). Every folder inside it is searched too, so the drive letter alone is enough."
+    # (a player typed E:\Xemu, the folder on his drive as he knew it from the Xbox, and it was skipped: YouTube 11-24)
+    $drives = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | Where-Object { $_.Root -match '^[A-Z]:\\$' } |
+                ForEach-Object { $_.Root.Substring(0, 2) })
+    if ($drives.Count) { Say "Drives on this PC: $($drives -join '  ')" "DarkGray" }
+    for ($try = 1; $try -le 3; $try++) {
+        $BiosFolder = (Read-Host "Folder or drive to search, or just Enter to skip").Trim().Trim('"')
+        if ($BiosFolder -match '^[A-Za-z]:?$') { $BiosFolder = $BiosFolder.Substring(0, 1) + ":\" }
+        if (-not $BiosFolder -or (Test-Path -LiteralPath $BiosFolder)) { break }
+        $drive = if ($BiosFolder -match '^[A-Za-z]:') { $BiosFolder.Substring(0, 2) + "\" } else { "" }
+        if ($drive -and (Test-Path -LiteralPath $drive)) {
+            Say "   $BiosFolder is not on this PC, but $drive is: type $($drive.TrimEnd('\')) to search the whole drive" "Yellow"
+        } else { Say "   $BiosFolder is not on this PC (it has to be plugged into this PC, not the Xbox)" "Yellow" }
+    }
 }
+if ($BiosFolder -eq 'none') { $BiosFolder = '' }   # Game Vault Setup.exe: the player chose no BIOS folder
 if ($BiosFolder -match '^[A-Za-z]:?$') { $BiosFolder = $BiosFolder.Substring(0, 1) + ":\" }
 
 # name on your drive (lower case) -> where it goes. Names are the ones the emulators look for.
@@ -416,7 +682,17 @@ if ($BiosFolder -and $BiosFolder -ne "none" -and (Test-Path -LiteralPath $BiosFo
     $files = Get-ChildItem -LiteralPath $BiosFolder -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -le 16MB }
     foreach ($f in $files) {
         $low = $f.Name.ToLower(); $ok = $null; $what = $null
-        if ($byName.ContainsKey($low) -and $ra) {
+        # arcade BIOS sets for Flycast (NAOMI, NAOMI 2, Atomiswave): it looks for them in its own data folder only,
+        # under these names ("naomibios.zip" as some packs call it goes in as naomi.zip)
+        $arcade = @{ "naomi.zip" = "naomi.zip"; "naomibios.zip" = "naomi.zip"; "naomi2.zip" = "naomi2.zip"; "awbios.zip" = "awbios.zip" }
+        if ($arcade.ContainsKey($low) -and ($flycast -or $flycastGV -or $ra)) {
+            $as = $arcade[$low]; $what = "$($f.Name)  ->  Flycast ($as)"
+            $ok = $true
+            if ($flycast) { $ok = PutFile $flycast '\LocalState\data' $f.FullName $as }
+            if ($flycastGV) { $ok = (PutFile $flycastGV '\LocalState\data' $f.FullName $as) -or $ok }
+            if ($ra) { PutFile $ra "$sys\dc" $f.FullName $as | Out-Null }
+            if ($ok) { $status[$(if ($as -eq "awbios.zip") { "atomiswave" } else { "naomi" })] = "yes" }
+        } elseif ($byName.ContainsKey($low) -and $ra) {
             $system = $byName[$low][0]; $what = "$($f.Name)  ->  RetroArch ($system)"
             $dir = if ($system -eq "dreamcast") { "$sys\dc" } else { $sys }
             $ok = PutFile $ra $dir $f.FullName $f.Name
@@ -430,7 +706,7 @@ if ($BiosFolder -and $BiosFolder -ne "none" -and (Test-Path -LiteralPath $BiosFo
             if ($ok) { $status["xboxmcpx"] = "yes" }
         } elseif (@(262144, 524288, 1048576) -contains $f.Length -and $low -match '\.(bin|rom)$' -and $xemu -and
                   ($low -match 'complex|cromwell|evox|xbox|4627|4034|4817|5101|5530|5713|5838|xecuter' -or $f.DirectoryName -match 'xbox|xemu') -and
-                  $low -notmatch '^(scph|sega|mpr-|saturn|bios_cd|dc_)|spiritboot' -and -not $status["xboxbios"]) {
+                  $low -notmatch '^(scph|sega|mpr-|saturn|bios_cd|dc_)|spiritboot|oxos|bios_v0.|bios_1.6_v0.' -and -not $status["xboxbios"]) {
             $what = "$($f.Name)  ->  xemu (Xbox BIOS)"; $ok = PutFile $xemu '\LocalState\xemu\xemu' $f.FullName "bios.bin"
             if ($ok) { $status["xboxbios"] = "yes" }
         }
@@ -439,6 +715,21 @@ if ($BiosFolder -and $BiosFolder -ne "none" -and (Test-Path -LiteralPath $BiosFo
     if (-not $found) { Say "   no BIOS files recognised there (they are found by the names the emulators expect)" "Yellow" }
 } elseif ($BiosFolder -and $BiosFolder -ne "none") {
     Say "   $BiosFolder does not exist; skipped" "Yellow"
+}
+
+# Flycast's arcade buttons (NAOMI, Atomiswave): its own layout leaves the cabinet's Test button unset and puts
+# Service on the Xbox button, which the console keeps - a first NAOMI start sat in the board's System Menu with no
+# way out (2026-11-07). Ours: L3 Test, View Coin, R3 Flycast's menu, the rest as Flycast has them. Only when the
+# player has no arcade layout of their own; the name is the one Flycast gives every Xbox controller.
+if ($flycast) {
+    $layout = "SDL_Xbox One Game Controller_arcade.cfg"
+    $have = Json (Portal "$B/api/filesystem/apps/files?knownfolderid=LocalAppData&packagefullname=$flycast&path=$(Enc '\LocalState\mappings')")
+    if (-not ($have -and ($have.Items | Where-Object { $_.Name -eq $layout }))) {
+        $src = Join-Path $here "files\flycast-arcade.cfg"
+        if ((Test-Path -LiteralPath $src) -and (PutFile $flycast '\LocalState\mappings' $src $layout)) {
+            Say "   Flycast arcade buttons: L3 Test, View Coin, R3 menu" "Green"
+        }
+    }
 }
 
 # PlayStation: the free OpenBIOS (PCSX-Redux project, MIT licence) unless a real BIOS was just installed.
@@ -570,13 +861,14 @@ else {
 
 # ---------------------------------------------------------------------------------------------------
 # Games drives plugged into this PC. Our own builds read any drive through Game Vault, but other emulators
-# (Xenia for Xbox 360) open game files directly: on a drive that does not let apps read it, the console asks a
-# permission question it never shows and the emulator waits on a black screen. Read access for apps
-# ("ALL APPLICATION PACKAGES", S-1-15-2-1) fixes that for good. Nothing is erased; only NTFS drives have it.
+# (Cemu for Wii U, the original Xenia for Xbox 360) open game files directly: on a drive that does not let apps
+# read it, the console asks a permission question it never shows and the emulator never gets the game. Read access
+# for apps ("ALL APPLICATION PACKAGES", S-1-15-2-1) fixes that for good. Nothing is erased; only NTFS drives have it.
 Head "6. Games drives on this PC"
-# needed on an Xbox One (the original emulators) or with the original Xenia Canary app only; on a Series X|S our
-# builds read every drive through Game Vault
-$needDrives = (-not $series) -or (-not (Installed "GamerDad.XeniaForGameVault") -and (Installed "27d6ba69-e4f1-4b69-b391-8238bab5a431"))
+# needed on an Xbox One (the original emulators), with Cemu (Wii U games: Game Vault tells players to come here)
+# or with the original Xenia Canary app; on a Series X|S the other builds read every drive through Game Vault
+$needDrives = (-not $series) -or (Installed "GamerDad.CemuForGameVault") -or
+              (-not (Installed "GamerDad.XeniaForGameVault") -and (Installed "27d6ba69-e4f1-4b69-b391-8238bab5a431"))
 $usb = @()
 if (-not $needDrives) {
     Say "   not needed: Game Vault and its emulators read games from any USB drive" "DarkGray"
@@ -590,22 +882,23 @@ if (-not $needDrives) {
         Say "   again (it only needs this once per drive)." "DarkGray"
     }
 }
+function AppsCanRead($root) { ((Run "icacls $root") -join "`n") -match 'ALL APPLICATION PACKAGES:\(OI\)\(CI\)' }
 foreach ($v in $usb) {
+  try {
     $root = "$($v.DriveLetter):\"
     $label = if ($v.FileSystemLabel) { " `"$($v.FileSystemLabel)`"" } else { "" }
     $size = "{0:N0} GB" -f ($v.Size / 1GB)
     if ($v.FileSystem -ne 'NTFS') {
-        Say "   $root$label ($($v.FileSystem), $size): Xbox 360 games need an NTFS drive; the other systems play from it as it is." "DarkGray"
+        Say "   $root$label ($($v.FileSystem), $size): Wii U and Xbox 360 games need an NTFS drive; the other systems play from it as it is." "DarkGray"
         continue
     }
-    $acl = (icacls $root 2>$null) -join "`n"
-    if ($acl -match 'ALL APPLICATION PACKAGES:\(OI\)\(CI\)') { Say "   $root$label ($size): ready" "DarkGray"; continue }
+    if (AppsCanRead $root) { Say "   $root$label ($size): ready" "DarkGray"; continue }
     $ok = $Yes
     if (-not $Yes) { $ok = (Read-Host "   $root$label ($size): let the Xbox apps read games on it? Nothing is erased. [Y/n]") -notmatch '^[nN]' }
     if (-not $ok) { Say "   $root left as it is" "DarkGray"; continue }
     Say "   $root giving apps read access (on a big drive this takes a minute)"
-    icacls $root /grant "*S-1-15-2-1:(OI)(CI)RX" /T /C /Q 2>$null | Out-Null
-    if (-not (((icacls $root 2>$null) -join "`n") -match 'ALL APPLICATION PACKAGES:\(OI\)\(CI\)')) {
+    Run "icacls $root /grant *S-1-15-2-1:(OI)(CI)RX /T /C /Q" | Out-Null
+    if (-not (AppsCanRead $root)) {
         # a drive's top folder usually belongs to the administrators: ask Windows once (its usual Yes/No window)
         Say "   Windows asks for permission to change the drive: choose Yes in its window"
         try {
@@ -613,8 +906,9 @@ foreach ($v in $usb) {
                 -Verb RunAs -Wait -WindowStyle Hidden
         } catch { }
     }
-    if (((icacls $root 2>$null) -join "`n") -match 'ALL APPLICATION PACKAGES:\(OI\)\(CI\)') { Say "   $root ready" "Green" }
-    else { Say "   $root could not be changed (Windows said no, or the drive is read-only)" "Yellow" }
+    if (AppsCanRead $root) { Say "   $root ready" "Green" }
+    else { Say "   $root could not be changed (Windows said no, or the drive is read-only). Game Vault still finds the games on it." "Yellow" }
+  } catch { Say "   $root could not be checked ($($_.Exception.Message)); the setup goes on" "Yellow" }
 }
 
 # ---------------------------------------------------------------------------------------------------
@@ -638,6 +932,8 @@ if ($series) {
     Say "      format X: /FS:NTFS /Q" "White"
     Say "      icacls X:\ /grant `"*S-1-15-2-1:(OI)(CI)F`"" "White"
 }
+# ---------------------------------------------------------------------------------------------------
+
 Say ""
 if ($failed.Count) { Say "Finished, but these did not install: $($failed -join ', '). Run the setup again to retry." "Yellow"; exit 2 }
 Say "Finished. Start Game Vault on the console and plug in your games." "Green"

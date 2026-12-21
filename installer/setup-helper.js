@@ -23,13 +23,24 @@ function main(text, cmd, a, write) {
         var s = (d.Settings || []).filter(function (x) { return x.Name === a[0]; })[0];
         return s ? String(s.Value) : "";
     case "package":                           // a[0]: package name start -> full name, family, app id, version
+        // the newest copy: after an update the console lists the old version next to the new one
+        var ver = function (x) { var v = x.Version || {}; return [v.Major, v.Minor, v.Build, v.Revision]; };
         var p = (d.InstalledPackages || []).filter(function (x) {
             return x.PackageFullName.toLowerCase().indexOf(a[0].toLowerCase()) === 0;
+        }).sort(function (x, y) {
+            var a1 = ver(x), b1 = ver(y);
+            for (var i = 0; i < 4; i++) if ((a1[i] || 0) !== (b1[i] || 0)) return (b1[i] || 0) - (a1[i] || 0);
+            return 0;
         })[0];
         if (!p) return "";
         var v = p.Version || {};
+        // ready: 1 when a player account (not only the console's own DefaultAccount) has it, "" when not listed
+        var users = p.RegisteredUsers, ready = "";
+        if (users) ready = users.some(function (u) { return !/DefaultAccount$/i.test(u.UserDisplayName || ""); }) ? "1" : "0";
         return [p.PackageFullName, p.PackageFamilyName || "", p.PackageRelativeId || "",
-                [v.Major, v.Minor, v.Build, v.Revision].join(".")].join("\t");
+                [v.Major, v.Minor, v.Build, v.Revision].join("."), ready].join("\t");
+    case "busy":                              // processes list -> 1 when a Game Vault app is open (someone plays)
+        return (d.Processes || []).some(function (x) { return /^GamerDad\./i.test(x.PackageFullName || ""); }) ? "1" : "";
     case "state":                             // the install state after the console finished: ok, or the reason
         if (d.Success) return "ok";
         return ((d.Reason || "") + " " + (d.CodeText || "")).trim() || "failed";
@@ -38,7 +49,8 @@ function main(text, cmd, a, write) {
     case "release":                           // a[0]: file name pattern -> url, name, version, size in MB
         if (!(d instanceof Array)) return "ERROR";
         var re = new RegExp(a[0], "i");
-        var rels = d.slice().sort(function (x, y) { return x.published_at < y.published_at ? 1 : x.published_at > y.published_at ? -1 : 0; });
+        // test releases (pre-releases) are skipped: a test Xenia build was the newest release for hours on 10-27
+        var rels = d.filter(function (x) { return !x.prerelease; }).sort(function (x, y) { return x.published_at < y.published_at ? 1 : x.published_at > y.published_at ? -1 : 0; });
         for (var i = 0; i < rels.length; i++) {
             var as = (rels[i].assets || []).filter(function (x) { return re.test(x.name); });
             if (!as.length) continue;

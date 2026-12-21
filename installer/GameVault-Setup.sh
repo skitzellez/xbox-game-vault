@@ -7,7 +7,8 @@
 #
 # What it does, through the console's Device Portal:
 #   1. installs or updates Game Vault and xemu (from their GitHub releases) and the emulators Game Vault starts:
-#      RetroArch, Dolphin, XBSX2, PPSSPP, Flycast and (Series X|S) Xenia for Game Vault. On a Series X|S, RetroArch
+#      RetroArch, Dolphin, XBSX2, PPSSPP (ours), Flycast, Web, Moonlight and (Series X|S) Xenia, Cemu, Flash, OpenBOR, Flycast
+#      for Game Vault (NAOMI) and RPCS3 (PS3). On a Series X|S, RetroArch
 #      and XBSX2 are our own builds, and what the original RetroArch / XBSX2 apps held is copied over;
 #   2. puts the free PlayStation BIOS (OpenBIOS) in place, and any BIOS files of your own that it finds in a
 #      folder or drive you point it at;
@@ -333,11 +334,11 @@ fi
 
 # installed <prefix>: sets P_FULL, P_FAMILY, P_RELID, P_VER of the first package whose name starts with it
 installed() {
-    P_FULL=""; P_FAMILY=""; P_RELID=""; P_VER=""
+    P_FULL=""; P_FAMILY=""; P_RELID=""; P_VER=""; P_READY=""
     rm -f "$work/packages.json"; portal "$B/api/app/packagemanager/packages" -o "$work/packages.json"
     local line; line="$(js "$work/packages.json" package "$1")"
     [ -z "$line" ] && return 1
-    IFS=$'\t' read -r P_FULL P_FAMILY P_RELID P_VER <<EOF
+    IFS=$'\t' read -r P_FULL P_FAMILY P_RELID P_VER P_READY <<EOF
 $line
 EOF
     return 0
@@ -355,9 +356,9 @@ fetch() {                            # fetch <url> <name> -> the file
     printf '%s' "$file"
 }
 # Newest release of a GitHub project that has a file matching a pattern: sets S_URL, S_NAME, S_VER, S_SIZE.
-releases() { rm -f "$work/releases.json"; curl -sL -m 30 -H "User-Agent: GameVaultSetup" "https://api.github.com/repos/$1/releases?per_page=${2:-5}" -o "$work/releases.json"; }
+releases() { rm -f "$work/releases.json"; curl -sL -m 30 -H "User-Agent: GameVaultSetup" "https://api.github.com/repos/$1/releases?per_page=${2:-30}" -o "$work/releases.json"; }
 from_github() {                      # from_github <repo> <pattern> [count]
-    releases "$1" "${3:-5}"
+    releases "$1" "${3:-30}"
     local line; line="$(js "$work/releases.json" release "$2")"
     if [ "$line" = "ERROR" ] || [ ! -s "$work/releases.json" ]; then S_ERR="could not read the release list of $1 (GitHub may be limiting requests; try again in an hour)"; return 1; fi
     if [ -z "$line" ]; then S_ERR="no file matching $2 in the releases of $1"; return 1; fi
@@ -367,22 +368,39 @@ EOF
     return 0
 }
 
-KEYS="GameVault xemu Xenia RetroArch Dolphin XBSX2 PPSSPP Flycast Moonlight"
+KEYS="GameVault xbased xemu Xenia RetroArch Dolphin Cemu Flash OpenBOR Web FlycastGV RPCS3 Vita VPinball Ymir Azahar PS1 XBSX2 PPSSPP Flycast Moonlight"
 # comp <key>: sets C_TITLE, C_PREFIX, C_SERIESONLY
 comp() {
     C_SERIESONLY=""
     case "$1" in
-        GameVault) C_TITLE="Game Vault (the launcher)"; C_PREFIX="GamerDad.GameVault" ;;
-        xemu) C_TITLE="xemu (original Xbox)"; C_PREFIX="GamerDad.Xemu" ;;
+        GameVault) C_TITLE="Game Vault (the launcher)"; C_PREFIX="GamerDad.GameVault_" ;;
+        # Original Xbox: xbased for Game Vault (Series X|S only), the main one since 0.16.1.3203; xemu the backup.
+        xbased) C_TITLE="xbased for Game Vault (original Xbox)"; C_PREFIX="GamerDad.xbased"; C_SERIESONLY=1 ;;
+        xemu) C_TITLE="xemu (original Xbox, backup)"; C_PREFIX="GamerDad.Xemu" ;;
         # Xbox 360: Xenia for Game Vault (Series X|S only).
         Xenia) C_TITLE="Xenia for Game Vault (Xbox 360)"; C_PREFIX="GamerDad.XeniaForGameVault"; C_SERIESONLY=1 ;;
         # Series X|S: our builds (any USB drive, saves on it). Xbox One: the original ones, built for its older CPU.
         RetroArch) C_TITLE="RetroArch (PlayStation, cartridge and CD systems)"
                    if [ -n "$series" ]; then C_PREFIX="GamerDad.RetroArchForGameVault"; else C_PREFIX="1e4cf179-f3c2-404f-b9f3-cb2070a5aad8"; fi ;;
         Dolphin) C_TITLE="Dolphin for Game Vault (GameCube, Wii)"; C_PREFIX="GamerDad.DolphinForGameVault" ;;
+        # Wii U: Cemu for Game Vault (Series X|S only), built on PrismFox67's Xbox port of Cemu.
+        Cemu) C_TITLE="Cemu for Game Vault (Wii U)"; C_PREFIX="GamerDad.CemuForGameVault"; C_SERIESONLY=1 ;;
+        # Flash games: Flash for Game Vault (Ruffle in the console's web engine), tested on Series X|S only.
+        Flash) C_TITLE="Flash for Game Vault (Flash games)"; C_PREFIX="GamerDad.FlashForGameVault"; C_SERIESONLY=1 ;;
+        # (OpenBOR, Web, Flycast for Game Vault and RPCS3 were only in the Windows setup or on the phone update page;
+        # owner 2026-11-13: "add everything to the setup")
+        OpenBOR) C_TITLE="OpenBOR for Game Vault (beat 'em up games)"; C_PREFIX="GamerDad.OpenBORForGameVault"; C_SERIESONLY=1 ;;
+        Web) C_TITLE="Web for Game Vault (websites in the WEB menu)"; C_PREFIX="GamerDad.WebForGameVault" ;;
+        FlycastGV) C_TITLE="Flycast for Game Vault (NAOMI and Atomiswave arcade games)"; C_PREFIX="GamerDad.FlycastForGameVault"; C_SERIESONLY=1 ;;
+        RPCS3) C_TITLE="RPCS3 for Game Vault (PlayStation 3)"; C_PREFIX="GamerDad.RPCS3ForGameVault"; C_SERIESONLY=1 ;;
+        Vita) C_TITLE="Game Vault · PS Vita (PlayStation Vita)"; C_PREFIX="GamerDad.VitaForGameVault"; C_SERIESONLY=1 ;;
+        VPinball) C_TITLE="Game Vault · Visual Pinball (pinball tables)"; C_PREFIX="GamerDad.VPinballForGameVault"; C_SERIESONLY=1 ;;
+        Ymir) C_TITLE="Game Vault · Ymir (Sega Saturn)"; C_PREFIX="GamerDad.YmirForGameVault"; C_SERIESONLY=1 ;;
+        Azahar) C_TITLE="Game Vault · Azahar (Nintendo 3DS)"; C_PREFIX="GamerDad.AzaharForGameVault"; C_SERIESONLY=1 ;;
+        PS1) C_TITLE="Game Vault · PS1 (PlayStation)"; C_PREFIX="GamerDad.GameVaultPS1"; C_SERIESONLY=1 ;;
         XBSX2) C_TITLE="XBSX2 (PlayStation 2)"
                if [ -n "$series" ]; then C_PREFIX="GamerDad.XBSX2ForGameVault"; else C_PREFIX="595c25f0-b370-4d7a-9b14-3027fbd69ecf"; fi ;;
-        PPSSPP) C_TITLE="PPSSPP (PSP)"; C_PREFIX="0ad29e1a-1069-4cf5-8c97-620892505f0c" ;;
+        PPSSPP) C_TITLE="PPSSPP for Game Vault (PSP)"; C_PREFIX="GamerDad.PPSSPPForGameVault" ;;
         Flycast) C_TITLE="Flycast (Dreamcast)"; C_PREFIX="AF75D068-D5AC-3D3C-B52A-2791C2F3491A" ;;
         # Moonlight (TheElixZammuto/moonlight-xbox, GPL-3.0, not ours): streams games from a PC running Sunshine or
         # GeForce Experience. Its Dev Mode build also needs Microsoft's XAML runtime (S_EXTRA_*, same release).
@@ -395,14 +413,28 @@ comp_get() {
     S_ZIP=""; S_ERR=""; S_EXTRA_URL=""; S_EXTRA_NAME=""
     case "$1" in
         GameVault) from_github "skitzellez/xbox-game-vault" '^GameVault_.*x64\.appx$' ;;
+        xbased) from_github "skitzellez/xbased-GameVault" '^xbasedForGameVault_.*_x64\.appx$' ;;
         xemu) from_github "skitzellez/xemu-uwp" '^Xemu_.*x64\.appx$' ;;
         Xenia) from_github "skitzellez/Xenia-GameVault" '^XeniaForGameVault_.*_x64\.appx$' ;;
         RetroArch) if [ -n "$series" ]; then from_github "skitzellez/RetroArch-GameVault" '^RetroArch-for-GameVault_.*x64\.appx$'
                    else from_github "XboxEmulationHub/RetroArch" '^RetroArch-XboxOne-AllCores\.appx$' && S_VER=""; fi ;;
         Dolphin) from_github "skitzellez/Dolphin-GameVault" '^DolphinForGameVault_.*_x64\.appx$' ;;
+        Cemu) from_github "skitzellez/Cemu-GameVault" '^CemuForGameVault_.*_x64\.appx$' ;;
+        Flash) from_github "skitzellez/Flash-GameVault" '^FlashForGameVault_.*_x64\.appx$' ;;
+        OpenBOR) from_github "skitzellez/OpenBOR-GameVault" '^OpenBORForGameVault_.*_x64\.appx$' ;;
+        Web) from_github "skitzellez/Web-GameVault" '^WebForGameVault_.*_x64\.appx$' ;;
+        FlycastGV) from_github "skitzellez/Flycast-GameVault" '^FlycastForGameVault_.*_x64\.appx$' ;;
+        RPCS3) from_github "skitzellez/RPCS3-GameVault" '^RPCS3ForGameVault_.*_x64\.appx$' ;;
+        Vita) from_github "skitzellez/Vita-GameVault" '^VitaForGameVault_.*_x64.appx$' ;;
+        VPinball) from_github "skitzellez/VPinball-GameVault" '^VPinballForGameVault_.*_x64\.appx$' ;;
+        Ymir) from_github "skitzellez/Ymir-GameVault" '^YmirForGameVault_.*_x64\.appx$' ;;
+        Azahar) from_github "skitzellez/Azahar-GameVault" '^AzaharForGameVault_.*_x64\.appx$' ;;
+        PS1) from_github "skitzellez/PS1-GameVault" '^GameVaultPS1_.*_x64\.appx$' ;;
         XBSX2) if [ -n "$series" ]; then from_github "skitzellez/XBSX2-GameVault" '^XBSX2-for-GameVault_.*\.msixbundle$'
                else from_github "XboxEmulationHub/XBSX2" 'SSE4\.msixbundle$'; fi ;;
-        PPSSPP) releases "hrydgard/ppsspp"
+        PPSSPP) from_github "skitzellez/PPSSPP-GameVault" '^PPSSPPForGameVault_.*_x64\.appx$' ;;
+        # the original PPSSPP's download: only its runtime copy is used now (see vclibs)
+        PPSSPPOrig) releases "hrydgard/ppsspp"
                 local tag; tag="$(js "$work/releases.json" stabletag)"
                 if [ -z "$tag" ] || [ "$tag" = "ERROR" ]; then S_ERR="could not read the release list of hrydgard/ppsspp"; return 1; fi
                 S_URL="https://www.ppsspp.org/files/$(printf '%s' "$tag" | tr . _)/ppsspp_uwp.zip"; S_NAME="ppsspp_uwp_$tag.zip"
@@ -416,7 +448,7 @@ comp_get() {
 
 # ---------------------------------------------------------------------------------------------------
 head_ "2. What will be installed"
-PKEY=(); PNEW=(); PURL=(); PNAME=(); PZIP=(); PXURL=(); PXNAME=(); n=0
+PKEY=(); PNEW=(); PSIZE=(); PURL=(); PNAME=(); PZIP=(); PXURL=(); PXNAME=(); n=0
 for k in $KEYS; do
     comp "$k"
     if in_list "$k" "$Skip"; then say "$(printf '   %-52s left out (--skip)' "$C_TITLE")"; continue; fi
@@ -432,19 +464,113 @@ for k in $KEYS; do
         if [ -n "$have" ]; then what="update $P_VER -> $S_VER"; else what="install $S_VER"; fi
         say "$(printf '   %-52s %s, %s MB' "$C_TITLE" "$what" "$S_SIZE")" White
         PKEY[$n]="$k"; PNEW[$n]="$([ -z "$have" ] && echo 1)"; PURL[$n]="$S_URL"; PNAME[$n]="$S_NAME"; PZIP[$n]="$S_ZIP"
-        PXURL[$n]="$S_EXTRA_URL"; PXNAME[$n]="$S_EXTRA_NAME"; n=$((n + 1))
+        PXURL[$n]="$S_EXTRA_URL"; PXNAME[$n]="$S_EXTRA_NAME"; PSIZE[$n]="$S_SIZE"; n=$((n + 1))
     fi
 done
+# Choose what to install: a tick list in the terminal (arrow keys move, Space ticks or unticks, A = all or none,
+# Enter installs, Q installs nothing). All are ticked to start. Without a real terminal (input piped in): type
+# numbers instead. Game Vault itself is always installed when it is in the list: nothing else starts without it.
+# KEEP[i] = 1 for every plan row that stays.
+pick_boxes() {
+    local cur=0 i k k2 rows=$n first=1 cnt mb mark arrow line
+    local B=$'\033[1m' D=$'\033[90m' G=$'\033[32m' C=$'\033[36m' R=$'\033[0m'
+    printf '\033[?25l'                                             # hide the cursor while the list is up
+    trap 'printf "\033[?25h\n"; exit 130' INT
+    while :; do
+        [ -z "$first" ] && printf '\033[%dA' $((rows + 4))         # back to the top of the list to draw it again
+        first=""
+        printf '\r\033[K%s   Choose What to Install%s\n' "$B" "$R"
+        printf '\r\033[K%s   Arrows move, Space ticks, A = all or none, Enter installs, Q quits%s\n' "$D" "$R"
+        cnt=0; mb=0
+        for ((i = 0; i < n; i++)); do
+            comp "${PKEY[$i]}"
+            if [ "${KEEP[$i]}" = 1 ]; then mark="${G}[x]${R}"; cnt=$((cnt + 1)); mb=$((mb + ${PSIZE[$i]:-0})); else mark="[ ]"; fi
+            if [ "$i" = "$cur" ]; then arrow="${C}>${R}"; else arrow=" "; fi
+            if [ "${PKEY[$i]}" = "GameVault" ]; then line="${D}Always Installed${R}"
+            elif [ -n "${PNEW[$i]}" ]; then line="${D}New, ${PSIZE[$i]} MB${R}"
+            else line="${D}Update, ${PSIZE[$i]} MB${R}"; fi
+            printf '\r\033[K %s %s %-52s %s\n' "$arrow" "$mark" "$C_TITLE" "$line"
+        done
+        printf '\r\033[K\n'
+        printf '\r\033[K   %s of %s selected, about %s MB\n' "$cnt" "$n" "$mb"
+        IFS= read -rsn1 k
+        case "$k" in
+            $'\033') IFS= read -rsn2 -t 1 k2
+                     case "$k2" in '[A') [ "$cur" -gt 0 ] && cur=$((cur - 1)) ;; '[B') [ "$cur" -lt $((n - 1)) ] && cur=$((cur + 1)) ;; esac ;;
+            k|K) [ "$cur" -gt 0 ] && cur=$((cur - 1)) ;;
+            j|J) [ "$cur" -lt $((n - 1)) ] && cur=$((cur + 1)) ;;
+            ' ') [ "${PKEY[$cur]}" != "GameVault" ] && { if [ "${KEEP[$cur]}" = 1 ]; then KEEP[$cur]=0; else KEEP[$cur]=1; fi; } ;;
+            a|A) mark=0; for ((i = 0; i < n; i++)); do [ "${PKEY[$i]}" != "GameVault" ] && [ "${KEEP[$i]}" != 1 ] && mark=1; done
+                 for ((i = 0; i < n; i++)); do [ "${PKEY[$i]}" != "GameVault" ] && KEEP[$i]=$mark; done ;;
+            q|Q) for ((i = 0; i < n; i++)); do KEEP[$i]=0; done; break ;;
+            '') [ "$cnt" -gt 0 ] && break ;;
+        esac
+    done
+    printf '\033[?25h'; trap - INT
+}
+
+pick_typed() {
+    local PICK=() i j s part bad want a1 a2
+    echo
+    for ((i = 0; i < n; i++)); do
+        [ "${PKEY[$i]}" = "GameVault" ] && continue
+        PICK+=("$i"); comp "${PKEY[$i]}"
+        say "$(printf '   %2d. %s' "${#PICK[@]}" "$C_TITLE")" White
+    done
+    s="$(IFS=,; echo "${PKEY[*]:0:n}")"; in_list GameVault "$s" && say "   Game Vault (the launcher) is always installed." DarkGray
+    while :; do
+        s="$(ask "Type the numbers you want, like 1,3,5 or 2-6 (Enter = all, N = none): ")"
+        [ -z "${s// /}" ] && return
+        case "$s" in [nN]*) for ((i = 0; i < n; i++)); do KEEP[$i]=0; done; return ;; esac
+        want=(); bad=""
+        for part in $(printf '%s' "$s" | tr ',;' '  '); do
+            if [[ "$part" =~ ^([0-9]+)-([0-9]+)$ ]]; then
+                a1=$((10#${BASH_REMATCH[1]})); a2=$((10#${BASH_REMATCH[2]})); [ "$a1" -gt "$a2" ] && { j=$a1; a1=$a2; a2=$j; }
+                for ((j = a1; j <= a2; j++)); do want+=("$j"); done
+            elif [[ "$part" =~ ^[0-9]+$ ]]; then want+=("$((10#$part))")
+            else bad=1; fi
+        done
+        for j in "${want[@]}"; do { [ "$j" -lt 1 ] || [ "$j" -gt "${#PICK[@]}" ]; } && bad=1; done
+        if [ -n "$bad" ] || [ "${#want[@]}" -eq 0 ]; then say "   Please use numbers from 1 to ${#PICK[@]}." Yellow; continue; fi
+        for ((i = 0; i < n; i++)); do [ "${PKEY[$i]}" != "GameVault" ] && KEEP[$i]=0; done
+        for j in "${want[@]}"; do KEEP[${PICK[$((j - 1))]}]=1; done
+        return
+    done
+}
+
 if [ "$n" -gt 0 ] && [ -z "$Yes" ]; then
-    case "$(ask "Download and install these now? [Y/n] ")" in [nN]*) n=0 ;; esac
+    KEEP=(); for ((i = 0; i < n; i++)); do KEEP[$i]=1; done
+    echo
+    if [ -t 0 ] && [ -t 1 ]; then pick_boxes; else pick_typed; fi
+    # Q or N installs nothing at all, Game Vault included
+    m=0
+    for ((i = 0; i < n; i++)); do
+        if [ "${KEEP[$i]}" = 1 ]; then
+            PKEY[$m]="${PKEY[$i]}"; PNEW[$m]="${PNEW[$i]}"; PURL[$m]="${PURL[$i]}"; PNAME[$m]="${PNAME[$i]}"
+            PZIP[$m]="${PZIP[$i]}"; PXURL[$m]="${PXURL[$i]}"; PXNAME[$m]="${PXNAME[$i]}"; PSIZE[$m]="${PSIZE[$i]}"; m=$((m + 1))
+        fi
+    done
+    n=$m
+    if [ "$n" -gt 0 ]; then
+        say "   Installing:" White
+        for ((i = 0; i < n; i++)); do comp "${PKEY[$i]}"; say "      $C_TITLE" White; done
+        say "   Anything left out can be added later: run this setup again." DarkGray
+    else
+        say "   Nothing chosen, so nothing is installed." Yellow
+    fi
 fi
 
 # The Visual C++ runtime package every one of these apps depends on. It comes inside PPSSPP's official
 # download (signed by Microsoft); the console keeps one copy for all apps.
 VCLIBS=""
 vclibs() {
+    # the newer runtime first (14.0.33519, kept on its own release): XBSX2 2.0.9.14+ needs it; PPSSPP's copy is older
     if [ -z "$VCLIBS" ]; then
-        comp_get PPSSPP || return 1
+        VCLIBS="$(fetch "https://github.com/skitzellez/xbox-game-vault/releases/download/runtime-vclibs/Microsoft.VCLibs.x64.14.00.appx" \
+                         "Microsoft.VCLibs.x64.14.00-33519.appx")" || VCLIBS=""
+    fi
+    if [ -z "$VCLIBS" ]; then
+        comp_get PPSSPPOrig || return 1
         local zip; zip="$(fetch "$S_URL" "$S_NAME")" || return 1
         VCLIBS="$(find "$(unpack "$zip")" -type f -path '*/x64/*' -name 'Microsoft.VCLibs.x64*.appx' | head -n 1)"
     fi
@@ -545,6 +671,15 @@ stop_app() {
 
 # A Device Portal install is ready only for the console's own account until the app is started once; until then
 # Game Vault cannot start it for the player (the console says 0x80070002). One start through the portal does it.
+# Also every emulator that was ALREADY on the console but is still only the console's own (an install by an older
+# setup or a phone update; 11-25 the owner's Flash, OpenBOR and Visual Pinball showed as "not installed").
+for k in $KEYS; do
+    [ "$k" = GameVault ] || [ "$k" = Moonlight ] && continue
+    case " $FIRSTSTART " in *" $k "*) continue ;; esac
+    comp "$k"
+    installed "$C_PREFIX" || continue
+    [ "$P_READY" = 0 ] && FIRSTSTART="$FIRSTSTART $k"
+done
 for k in $FIRSTSTART; do
     comp "$k"
     installed "$C_PREFIX" || continue
@@ -598,31 +733,46 @@ EOF
     done
     printf '%s' "$count"
 }
-# Only into a new app this run installed for the first time: one already in use keeps its own settings (they
-# would be replaced by the old app's). A mark in the new app's own storage says it was done, so a second
-# computer or a cleared cache never does it again. The new app's storage exists once it has run; its first
-# settings file makes way for the old one.
+# Every app gets a line saying what happened (the step printed only its heading when there was nothing to move,
+# and a player thought he had deleted his RetroArch files: YouTube 11-24). An app installed by an earlier run (or
+# updated by Game Vault itself) still gets the old app's files once, but only the ones it does not have.
 move_over() {                        # move_over <key> <old prefix> <new prefix> <title> <settings dir> <settings file> <names...>
     local key="$1" oldp="$2" newp="$3" title="$4" sdir="$5" sfile="$6"; shift 6
-    case " $FRESH " in *" $key "*) ;; *) return 0 ;; esac
-    installed "$oldp" || return 0
+    installed "$newp" || return 0    # not chosen in this setup
+    if ! installed "$oldp"; then say " - $title: the original app is not on this console, nothing to move" DarkGray; return 0; fi
     local ofull="$P_FULL" ofam="$P_FAMILY"
-    installed "$newp" || return 0
-    local tok c
-    get_file "$P_FULL" '\LocalState' "gamevault-moved.txt" "$work/moved.tmp" && return 0
+    installed "$newp"   # (P_FULL, P_FAMILY and P_RELID back to the new app: start_app needs them)
+    local tok c fresh=""
+    if get_file "$P_FULL" '\LocalState' "gamevault-moved.txt" "$work/moved.tmp"; then
+        # moved over before: only files the new app does not have yet are added (memory cards, states and cheats
+        # made in the old app since then); nothing of the new app's is replaced (Discord 11-24)
+        say " - $title: moved over before; adding anything new from the original app"
+        c="$(copy_app_data "$ofull" "$ofam" "$P_FULL" "$P_FAMILY" "$@")"
+        if [ "${c:-0}" != "0" ]; then say "   $c new files copied from the original app (your files in the new app were kept)" Green
+        else say "   nothing new in the original app" DarkGray; fi
+        return 0
+    fi
     say " - $title"
-    if [ -z "$(items "$P_FULL" '\LocalState')" ]; then start_app; sleep 12; stop_app; sleep 2; fi
-    tok="$(token)"
-    portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/filesystem/apps/file?knownfolderid=LocalAppData&packagefullname=$P_FULL&filename=$sfile&path=$(enc "$sdir")" -o /dev/null
+    case " $FRESH " in *" $key "*) fresh=1 ;; esac
+    if [ -z "$(items "$P_FULL" '\LocalState')" ]; then start_app; sleep 12; stop_app; sleep 2; fresh=1; fi
+    if [ -n "$fresh" ]; then
+        tok="$(token)"
+        portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/filesystem/apps/file?knownfolderid=LocalAppData&packagefullname=$P_FULL&filename=$sfile&path=$(enc "$sdir")" -o /dev/null
+    fi
     c="$(copy_app_data "$ofull" "$ofam" "$P_FULL" "$P_FAMILY" "$@")"
-    say "   $c files copied from the original app (it stays installed; you can remove it in Dev Home)" Green
+    if [ "${c:-0}" != "0" ]; then
+        say "   $c files copied from the original app (it stays installed; you can remove it in Dev Home)" Green
+        [ -z "$fresh" ] && say "   (your settings in the new app were kept; only files it did not have were added)" DarkGray
+    else
+        say "   the original app had nothing to copy (no saves, states, settings or BIOS files)" DarkGray
+    fi
     date > "$work/gamevault-moved.txt"
     put_file "$P_FULL" '\LocalState' "$work/gamevault-moved.txt" "gamevault-moved.txt"
 }
 if [ -n "$series" ]; then
     head_ "3b. Moving over what the original apps had"
     move_over RetroArch "1e4cf179-f3c2-404f-b9f3-cb2070a5aad8" "GamerDad.RetroArchForGameVault" "RetroArch: settings, saves, states, BIOS files" '\LocalState' "retroarch.cfg" retroarch.cfg config saves states system playlists
-    move_over XBSX2 "595c25f0-b370-4d7a-9b14-3027fbd69ecf" "GamerDad.XBSX2ForGameVault" "XBSX2: settings, BIOS files, memory cards, states" '\LocalState\inis' "PCSX2.ini" inis bios memcards sstates gamesettings inputprofiles
+    move_over XBSX2 "595c25f0-b370-4d7a-9b14-3027fbd69ecf" "GamerDad.XBSX2ForGameVault" "XBSX2: settings, BIOS files, memory cards, states, cheats" '\LocalState\inis' "PCSX2.ini" inis bios memcards sstates gamesettings inputprofiles cheats cheats_ws patches
 fi
 # every console: Dolphin for Game Vault takes the place of the original Dolphin (memory cards, Wii saves, states)
 move_over Dolphin "3143e227-cbe5-41c4-aaa9-cf40132a1b22" "GamerDad.DolphinForGameVault" "Dolphin: settings, memory cards, Wii saves, states" '\LocalState\Config' "Dolphin.ini" Config GC Wii StateSaves GameSettings
@@ -632,7 +782,7 @@ comp RetroArch; ra="";      installed "$C_PREFIX" && ra="$P_FULL"
 comp XBSX2;     xbsx2="";   installed "$C_PREFIX" && xbsx2="$P_FULL"
 flycast=""; installed "AF75D068-D5AC-3D3C-B52A-2791C2F3491A" && flycast="$P_FULL"
 xemu="";    installed "GamerDad.Xemu" && xemu="$P_FULL"
-vault="";   installed "GamerDad.GameVault" && vault="$P_FULL"
+vault="";   installed "GamerDad.GameVault_" && vault="$P_FULL"
 sys='\LocalState\system'
 STATUS=""                            # what Game Vault is told: "system=value" lines
 set_status() { STATUS="$STATUS$1=$2
@@ -685,7 +835,7 @@ if [ -n "$BiosFolder" ] && [ "$BiosFolder" != "none" ] && [ -d "$BiosFolder" ]; 
              printf '%s' "$low" | grep -qE '\.(bin|rom)$' &&
              { printf '%s' "$low" | grep -qE 'complex|cromwell|evox|xbox|4627|4034|4817|5101|5530|5713|5838|xecuter' ||
                lower "$(dirname "$f")" | grep -qE 'xbox|xemu'; } &&
-             ! printf '%s' "$low" | grep -qE '^(scph|sega|mpr-|saturn|bios_cd|dc_)|spiritboot' && ! has_status xboxbios; then
+             ! printf '%s' "$low" | grep -qE '^(scph|sega|mpr-|saturn|bios_cd|dc_)|spiritboot|oxos|bios_v0.|bios_1.6_v0.' && ! has_status xboxbios; then
             what="$base  ->  xemu (Xbox BIOS)"
             put_file "$xemu" '\LocalState\xemu\xemu' "$f" "bios.bin" && { ok=1; set_status xboxbios yes; }
         fi
