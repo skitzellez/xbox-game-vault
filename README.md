@@ -31,7 +31,7 @@
   <a href="https://github.com/skitzellez/xbox-game-vault/releases"><img alt="Game Vault downloads" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fskitzellez%2Fgame-vault-updates%2Fmain%2Fbadges%2Fdownloads.json"></a>
   <a href="#-related-projects"><img alt="Downloads of Game Vault and its emulators" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fskitzellez%2Fgame-vault-updates%2Fmain%2Fbadges%2Fdownloads-all.json"></a>
   <a href="https://github.com/skitzellez/xbox-game-vault/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/skitzellez/xbox-game-vault?color=F5C518&logo=github"></a>
-  <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue"></a>
+  <a href="LICENSE"><img alt="License: All Rights Reserved" src="https://img.shields.io/badge/license-All%20Rights%20Reserved-blue"></a>
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-orange">
 </p>
 
@@ -303,7 +303,7 @@ Game Vault is one launcher plus emulators built to work with it. **Install [Game
 |---|---|---|
 | [**Game Vault**](https://github.com/skitzellez/xbox-game-vault) 📍 *you are here* | The launcher: plug in a USB drive, pick a game, play. Sets up everything below by itself. | Xbox Series X&#124;S |
 | [Game Vault for Android](https://github.com/skitzellez/game-vault-android) | The same game library for phones, tablets and Android TV (beta). | Android |
-| [Game Vault for iPhone](https://github.com/skitzellez/game-vault-ios) | The Game Vault look on iPhone (early test). | iPhone |
+| Game Vault for iPhone | The Game Vault look on iPhone (early test). | iPhone |
 
 **Emulators built for Game Vault**
 
@@ -397,12 +397,11 @@ Thank you for playing. 💙
 
 ## 📜 Licence
 
-**Game Vault: Copyright (c) 2026 Skitzelles.** Game Vault is free to download and use, and free to share
-unchanged for noncommercial purposes under the PolyForm Noncommercial License 1.0.0 ([LICENSE](LICENSE)): you may
-**not** sell it, and every copy must keep the credit line
-`Required Notice: Copyright (c) 2026 Skitzelles (https://github.com/skitzellez/xbox-game-vault)`.
-**From version 0.15.14 on, Game Vault's own source code is not published**; the app is released here, with its
-setup program.
+**Game Vault: Copyright (c) 2026 Skitzelles. All rights reserved.** Game Vault is free to download and use, and it is
+closed source ([LICENSE](LICENSE)). Please share the link to this page instead of the files, and do not sell it, change
+it or present it as your own.
+
+The Linux setup keeps its earlier licence, and other people's software keeps its own: [LICENSE](LICENSE) has the list.
 
 xemu, RetroArch and XBSX2 are GPL software, so our builds of them are GPL too, with their source published in
 the repositories linked above. Xenia is BSD-3 software; our build's source is published too.

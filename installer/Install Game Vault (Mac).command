@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Skitzelles - part of Game Vault, https://github.com/skitzellez/xbox-game-vault
-# PolyForm Noncommercial License 1.0.0: not for sale, and this notice stays in every copy.
+# All rights reserved. Free to use, not to sell or change; see LICENSE on the page above.
 # Game Vault all-in-one setup: double-click on a Mac on the same network as the Xbox (Dev Mode).
 cd "$(dirname "$0")" || exit 1
 bash "./Setup Files/GameVault-Setup.sh" "$@"

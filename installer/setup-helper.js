@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Skitzelles - part of Game Vault, https://github.com/skitzellez/xbox-game-vault
-// PolyForm Noncommercial License 1.0.0: not for sale, and this notice stays in every copy.
+// All rights reserved. Free to use, not to sell or change; see LICENSE on the page above.
 // Helper for GameVault-Setup.sh (Mac): reads the console's and GitHub's JSON answers and edits XBSX2's settings
 // text. A Mac runs it with its own JavaScript (osascript -l JavaScript), so nothing has to be installed; with
 // Node.js it runs the same way (used for testing on other systems).

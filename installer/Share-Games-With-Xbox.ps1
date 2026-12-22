@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Skitzelles - part of Game Vault, https://github.com/skitzellez/xbox-game-vault
-# PolyForm Noncommercial License 1.0.0: not for sale, and this notice stays in every copy.
+# All rights reserved. Free to use, not to sell or change; see LICENSE on the page above.
 # Shares a games folder on this PC with Game Vault on the Xbox (network games, LT in Game Vault).
 # It makes a separate account that can only READ that folder (and write its "Game Vault saves" folder, for save sync),
 # so your own Windows account and password are never

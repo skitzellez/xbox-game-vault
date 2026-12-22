@@ -211,14 +211,8 @@ packaging scripts in `XemuUWP/`.
 
 ## Licence
 
-**Game Vault and everything in this repository: Copyright (c) 2026 Skitzelles**, under the PolyForm
-Noncommercial License 1.0.0 (`LICENSE`). In plain words:
-
-- You may use it, change it and share it, for free, for noncommercial purposes.
-- You may **not** sell it or use it commercially.
-- Every copy, changed or not, must keep the line
-  `Required Notice: Copyright (c) 2026 Skitzelles (https://github.com/skitzellez/xbox-game-vault)`.
-  Do not remove the credit or present the work as your own.
+**Game Vault: Copyright (c) 2026 Skitzelles. All rights reserved.** It is free to use and closed source. The
+`LICENSE` file has the terms, and lists the parts of this repository that keep another licence.
 
 The xemu fork is different: xemu is GPL version 2, so our changes to it are GPL version 2 as well. That
 licence requires copyright notices to be kept and changed versions to be marked as changed, but it does not

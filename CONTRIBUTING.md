@@ -33,9 +33,7 @@ Help is welcome, and you do not need to be a programmer to be useful.
 
 ## Licences
 
-This repository is under the PolyForm Noncommercial License 1.0.0 with a required credit notice (see
-`LICENSE`): free to use, change and share for noncommercial purposes, not to sell, and the Skitzelles credit
-stays. By sending a pull request you agree that your contribution is offered under the same terms. You keep
-your own copyright and will be credited in the commit history.
-
-Contributions to the `xemu-uwp` fork are under GPL version 2, like xemu itself.
+Game Vault is closed source: Copyright (c) 2026 Skitzelles, all rights reserved (see `LICENSE`). Some parts keep
+another licence; `LICENSE` lists them. A pull request to one of those parts is offered under that part's licence. For
+any other file, by sending a pull request you allow Skitzelles to use, change and publish your contribution as part
+of Game Vault. You keep your own copyright and will be credited in the commit history.
