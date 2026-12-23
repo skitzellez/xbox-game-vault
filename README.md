@@ -366,12 +366,18 @@ Thank you for playing. 💙
 
 - Created by **[Skitzelles](https://github.com/skitzellez)**. The code was written with an AI assistant
   (Claude) working with the project owner.
-- [danprice142 (DanP142)](https://github.com/danprice142) for the Direct3D 12 graphics in our xemu, used with his permission.
 - [xemu](https://xemu.app) and QEMU, [RetroArch](https://www.retroarch.com) and the libretro cores,
   [XBSX2](https://github.com/XboxEmulationHub/XBSX2) and [PCSX2](https://pcsx2.net), and
   [XboxEmulationHub](https://github.com/XboxEmulationHub) for SDL3-uwp, mesa-uwp and their Xbox builds.
 - [Xenia](https://xenia.jp) and Xenia Canary, and [danprice142](https://github.com/danprice142/xenia-canary-uwp) for the
   Xbox (UWP) port of Xenia Canary (BSD-3).
+- **[danprice142 (DanP142)](https://github.com/danprice142)** for the Direct3D 12 graphics in our xemu build, used with his permission.
+- [xbased](https://github.com/crazyriddler/xbased) by crazyriddler and contributors (original Xbox and Chihiro).
+- [RPCS3](https://rpcs3.net), [PPSSPP](https://www.ppsspp.org) by Henrik Rydgård, [Vita3K](https://vita3k.org) through [Vitox](https://github.com/nirally/Vitox) by nirally (with fixes from Vita3K-Plus by nckstwrt),
+  [Dolphin](https://dolphin-emu.org), [Cemu](https://cemu.info) with PrismFox67's Xbox work, [Azahar](https://github.com/azahar-emu/azahar), [Flycast](https://github.com/flyinghead/flycast) by flyinghead and
+  [Ymir](https://github.com/StrikerX3/Ymir) by StrikerX3, and everyone who works on them.
+- SternXD for SDL3-uwp, mesa-uwp and XBSX2 on Xbox.
+- Every RetroArch core and its authors, by name: [gamevault.fyi/credits](https://gamevault.fyi/credits/).
 - Free BIOS files: [OXOS](https://github.com/kooscode/oxos) by kooscode (original Xbox; SpiritBoot by Mainkill1 before it), OpenBIOS by the
   PCSX-Redux team (PlayStation, MIT), OpenPS2BIOS by Tamariba Devs (PlayStation 2, MIT, beta),
   [EmuTOS](https://emutos.sourceforge.io) (Atari ST, GPL-2.0) and [C-BIOS](https://cbios.sourceforge.net) (MSX, BSD).
@@ -385,6 +391,8 @@ Thank you for playing. 💙
 - The chat's word filter is based on the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0), shortened and extended.
 - Live Insignia player counts and open lobbies from [xb.live](https://xb.live) by **BeLieVeDxKiLLeR**.
 - The [Orbitron](https://github.com/theleagueof/orbitron) font (SIL Open Font License).
+- Company stories from [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0) and company facts from [Wikidata](https://www.wikidata.org) (CC0).
+- [FFmpeg](https://ffmpeg.org) (LGPL-2.1) through [FFmpegInteropX](https://github.com/ffmpeginteropx/FFmpegInteropX) (Apache-2.0) for movies and music, [Zstandard](https://github.com/facebook/zstd) (BSD) and [miniz](https://github.com/richgel999/miniz) (MIT).
 - LZMA SDK (public domain), UnRAR (freeware licence) and Project Nayuki's
   [QR Code generator](https://github.com/nayuki/QR-Code-generator) (MIT).
 - [Jadyx](https://github.com/JulianDr14/jadyx) by JulianDr14 (GPL-3.0, based on Eden) plays Switch games; Game Vault only starts the copy you
