@@ -366,6 +366,7 @@ Thank you for playing. 💙
 
 - Created by **[Skitzelles](https://github.com/skitzellez)**. The code was written with an AI assistant
   (Claude) working with the project owner.
+- [danprice142 (DanP142)](https://github.com/danprice142) for the Direct3D 12 graphics in our xemu, used with his permission.
 - [xemu](https://xemu.app) and QEMU, [RetroArch](https://www.retroarch.com) and the libretro cores,
   [XBSX2](https://github.com/XboxEmulationHub/XBSX2) and [PCSX2](https://pcsx2.net), and
   [XboxEmulationHub](https://github.com/XboxEmulationHub) for SDL3-uwp, mesa-uwp and their Xbox builds.
