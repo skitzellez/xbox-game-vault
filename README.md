@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Plug in a USB stick, pick a game, play.</b><br>
-  The all-in-one game library for <b>Xbox Series X|S</b> in Dev Mode: <b>over 100 systems</b>, from original Xbox, Xbox 360,
+  The all-in-one game library for <b>Xbox Series X|S</b> in Dev Mode: <b>over 200 systems</b>, from original Xbox, Xbox 360,
   PlayStation 1, 2 and 3, PSP, PS Vita, GameCube, Wii, Wii U, 3DS, Saturn and Dreamcast to arcade, pinball, MUGEN, classic consoles, home computers and homebrew,
   made for the TV and the controller.
 </p>
@@ -74,7 +74,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 |---|---|
 | 🔌 **Plug and play** | Put your games on a USB stick in any folders, with any names. FAT32, exFAT and NTFS all work as they are, with no formatting or permissions to set. |
 | 🔎 **Knows every game** | Reads the files themselves, so a PlayStation 2 game is never mistaken for a PlayStation one. Zipped and packed games (ZIP, 7z, RAR, CHD) work too. |
-| 🗂️ **Over 100 systems, a tidy shelf** | Each big console has its own tab; arcade boards share ARCADE, and the smaller systems share COMPUTERS, MORE CONSOLES, PC GAMES and HOMEBREW. |
+| 🗂️ **Over 200 systems, a tidy shelf** | Each big console has its own tab; arcade boards share ARCADE, and the smaller systems share COMPUTERS, MORE CONSOLES, PC GAMES and HOMEBREW. |
 | 🌐 **Games from your PC or NAS** | Add a network share once; most games play straight from it, no copying. |
 | 🖼️ **Box art and names** | Filled in by themselves, with a neat made-up box for the rare game no one has a cover for. |
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone, and the Achievements tab shows the picks of the week and month, your last unlocks, the ones you are closest to, and the Game Vault leaderboard. |
@@ -100,7 +100,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 
 ## 🕹️ Supported systems
 
-**Over 100 systems.** Put each system's games in a folder named after it for the best results (file types that several
+**Over 200 systems.** Put each system's games in a folder named after it for the best results (file types that several
 systems share, like `.dsk` or `.bin`, are only read that way).
 
 | System | Plays in |
@@ -128,11 +128,19 @@ systems share, like `.dsk` or `.bin`, are only read that way).
 | Arcade (FinalBurn Neo and MAME sets, known by their .zip name), Sega Model 3, Hyper Neo Geo 64 | RetroArch for Game Vault |
 | PC games: DOS, ScummVM adventures, Doom, Quake, Wolfenstein 3D, Cave Story, RPG Maker 2000/2003, Infocom text adventures | RetroArch for Game Vault |
 | Homebrew: PICO-8, CHIP-8, Arduboy, TIC-80, WASM-4, LowRes NX, Vircon32, Uzebox | RetroArch for Game Vault |
+| More PlayStation: PocketStation \* | RetroArch for Game Vault |
+| More Nintendo: Super Game Boy, SuFami Turbo \*, Nintendo 64DD | RetroArch for Game Vault |
+| More consoles and handhelds: NUON, CreatiVision \*, My Vision, Pioneer LaserActive \*, Commodore CDTV \*, Amstrad GX4000, Palm OS \*, TI-83 Calculator \*, Dingoo A320, Tamagotchi, BBK Longman 4980 \*, Bally Astrocade \*, RCA Studio II \*, Interton VC 4000, VideoBrain \*, Super A'Can \*, Casio PV-1000, Casio Loopy \*, V.Smile \*, VTech Socrates \*, APF MP1000 \*, Gamate \*, Hartung Game Master \*, Game.com \*, Epoch Game Pocket Computer \*, Microvision, Adventure Vision \*, Entex Select-A-Game, GameKing \*, Super Cassette Vision \*, Sega Beena \*, Toshiba Visicom \*, Bandai Playdia, Mattel HyperScan, VTech V.Flash \*, Aquaplus P/ECE \* | RetroArch for Game Vault |
+| More home computers: Commodore 128, Commodore PET, Commodore CBM-II, Enterprise 64/128 \*, Philips P2000T, Galaksija, Elektronika BK \*, PC XT, Coleco Adam \*, Tomy Tutor \*, Bandai RX-78 \*, Apple IIGS \*, Apple III \*, Acorn Archimedes \*, Acorn Electron \*, Acorn Atom \*, TI-99/4A \*, TRS-80 \*, TRS-80 Color Computer \*, Dragon 32/64 \*, Oric Atmos \*, SAM Coupe \*, Spectravideo \*, Jupiter Ace \*, Fujitsu FM-7 \*, Sharp MZ \*, NEC PC-6001 \*, NEC PC-8001 \*, Sord M5 \*, Mattel Aquarius \*, Exidy Sorcerer \*, Memotech MTX \*, Tatung Einstein \*, VTech Laser 310/VZ \*, MicroBee \*, Sinclair QL \*, Camputers Lynx \*, Sony SMC-777 \*, Toshiba Pasopia \*, Sanyo PHC-25 \*, Casio PV-2000 \*, Videoton TVC \*, Philips VG 5000 \*, Exelvision EXL 100 \*, Vector-06C \*, Orion-128 \*, Nascom 2 \*, Grundy NewBrain \*, Microtan 65 \*, EACA Colour Genie \*, KC 85/4 \*, Tesla PMD 85 \*, DAI Personal Computer \*, Compucolor II \*, RCA COSMAC VIP \*, FM Towns \*, Commander X16 | RetroArch for Game Vault |
+| More PC games: LaserDisc Games, Quake II, Quake III Arena, Doom 3 | RetroArch for Game Vault |
+| More homebrew: Lutro, ChaiLove, MicroW8, VaporSpec, GameTank, BennuGD | RetroArch for Game Vault |
 | Flash games | Game Vault · Flash (ours, based on Ruffle) |
 | OpenBOR beat 'em ups | Game Vault · OpenBOR (ours, based on OpenBOR) |
 | TeknoParrot: Windows arcade games (early) | Game Vault · Arcade (ours) |
 | Java phone games (.jar) and Old School RuneScape | Game Vault · Java (ours, with FreeJ2ME-Plus and RuneLite) |
 | Stream games from your PC (Sunshine) | Moonlight for Xbox |
+
+Systems marked \* are new and not tested by us yet: Game Vault shows **Untested** next to them. Most of them need BIOS files dumped from your own machine; each system's page on [gamevault.fyi](https://gamevault.fyi/#systems) names the files.
 
 ## 🎮 Supported consoles
 
@@ -317,7 +325,7 @@ Game Vault is one launcher plus emulators built to work with it. **Install [Game
 | [RPCS3 for Game Vault](https://github.com/skitzellez/RPCS3-GameVault) | PlayStation 3 | Xbox Series X&#124;S |
 | [Game Vault · PS Vita](https://github.com/skitzellez/Vita-GameVault) | PlayStation Vita (Vitox / Vita3K) | Xbox Series X&#124;S |
 | [Flycast for Game Vault](https://github.com/skitzellez/Flycast-GameVault) | Sega NAOMI, NAOMI 2 and Atomiswave arcade | Xbox Series X&#124;S |
-| [RetroArch for Game Vault](https://github.com/skitzellez/RetroArch-GameVault) | PlayStation, Dreamcast, arcade, classic consoles and computers (80+ systems) | Xbox Series X&#124;S, Android |
+| [RetroArch for Game Vault](https://github.com/skitzellez/RetroArch-GameVault) | PlayStation, Dreamcast, arcade, classic consoles and computers (180+ systems) | Xbox Series X&#124;S, Android |
 | [PPSSPP for Game Vault](https://github.com/skitzellez/PPSSPP-GameVault) | PSP | Xbox Series X&#124;S |
 | [Game Vault · Ymir](https://github.com/skitzellez/Ymir-GameVault) | Sega Saturn | Xbox Series X&#124;S |
 | [Game Vault · Azahar](https://github.com/skitzellez/Azahar-GameVault) | Nintendo 3DS | Xbox Series X&#124;S |
