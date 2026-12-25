@@ -93,6 +93,7 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 🎬 **Movies & Music** | Videos, music and pictures from your drives and network shares, with menu music behind your games. |
 | 🌐 **Play online** | Original Xbox games online through XB Online or Insignia, plus online play for PlayStation 2, GameCube and Wii, and Dreamcast (DCNet), and Wii channels through WiiLink. |
 | 🎨 **Themes** | Pick a theme, wallpaper, highlight colour, menu music and sounds in Options. |
+| 📚 **Reading** | More than 300 free comics and manga in six languages, ready to read on your TV while your music plays. |
 | 📖 **Manuals and settings** | Open a game's manual from its page, and use Recommended Settings for games that play better with a tweak. |
 | 📦 **View Box** | See a game's cover full screen from its page, turn it over to read the back, and zoom in. |
 | 🙈 **Hide games** | Hide Game takes a game, or one copy of it, off your shelf without deleting anything. |
@@ -394,6 +395,10 @@ Thank you for playing. 💙
 - Flash game pictures from the [Flashpoint Archive](https://flashpointarchive.org), and game videos, manuals and back covers from
   [ScreenScraper](https://www.screenscraper.fr).
 - Arcade title screens from [progetto-SNAPS](https://www.progettosnaps.net) by AntoPISA.
+- Comics and manga in Reading: [Pepper & Carrot](https://www.peppercarrot.com) by David Revoy (CC BY 4.0), "Give My Regards to Black Jack" by SHUHO SATO,
+  [Ubunchu!](https://seotch.wordpress.com/ubunchu/) by Hiroshi Seo and its translators (CC BY-NC), and out-of-copyright classics scanned by the people of the
+  [Internet Archive](https://archive.org), [comicstriplibrary.org](https://www.comicstriplibrary.org), [Michigan State University](https://lib.msu.edu),
+  [Smithsonian Libraries](https://library.si.edu), [Brigham Young University Library](https://lib.byu.edu) and [ebooks-bnr.com](https://ebooks-bnr.com).
 - Achievements by [RetroAchievements](https://retroachievements.org).
 - The on-screen keyboard's layout follows the Android TV keyboard ([LeanbackIME](https://android.googlesource.com/platform/packages/inputmethods/LeanbackIME)), and its word suggestions use the word lists of the Android keyboard ([LatinIME](https://android.googlesource.com/platform/packages/inputmethods/LatinIME)), both by The Android Open Source Project (Apache License 2.0). The lists are shortened and changed. Words you type are remembered on your console only.
 - The chat's word filter is based on the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0), shortened and extended.
