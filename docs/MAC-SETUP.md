@@ -6,17 +6,17 @@
 > Mac or your Xbox is erased. You can run it again, or use a Windows PC instead. Please tell us how it went
 > (see [Reporting a problem](#reporting-a-problem)).
 
-The setup runs once on your Mac. It sends Game Vault, xemu and the other emulators to your Xbox over your home
+The setup runs once on your Mac. It sends Game Vault and its emulators to your Xbox over your home
 network, through the Xbox's own **Device Portal**. You do not need to install anything on the Mac.
 
 ---
 
 ## What you need
 
-- An **Xbox Series X or Series S** (or Xbox One) that is already in **Developer Mode**.
-  See Microsoft's guide: [Xbox Developer Mode activation](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
+- An **Xbox Series X or Series S** that is already in **Developer Mode**.
+  The free account it needs and every step are in the [install guide](https://gamevault.fyi/guide/).
 - A **Mac** on the **same home network** as the Xbox (the same Wi-Fi or router).
-- About **2 GB of free space** on the Mac for the downloads, and 15-30 minutes. RetroArch alone is close to 600 MB.
+- About **2 GB of free space** on the Mac for the downloads, and 15-30 minutes. The whole download is about 800 MB.
 
 ---
 
@@ -34,21 +34,19 @@ Leave the Xbox on, in Dev Home.
 
 ---
 
-## Step 2: Download the Mac setup
+## Step 2: Download the setup
 
-1. On the Mac, open the release page:
-   **[Mac setup (BETA)](https://github.com/skitzellez/xbox-game-vault/releases/tag/mac-setup-beta-1)**
-2. Under **Assets**, click **GameVault-Setup-Mac-BETA.zip**.
-3. Open your **Downloads** folder in Finder. Safari usually unzips it by itself into a folder named
+1. On the Mac, download **[GameVault-Setup.zip](https://github.com/skitzellez/xbox-game-vault/releases/latest/download/GameVault-Setup.zip)**.
+   It is one download for Windows, Mac and Linux.
+2. Open your **Downloads** folder in Finder. Safari usually unzips it by itself into a folder named
    **Game Vault Setup**. If you only see the `.zip`, double-click it to unzip it.
 
 Inside the **Game Vault Setup** folder you should see:
 
-- `READ ME FIRST (BETA).txt`
 - `Install Game Vault (Mac).command`: a double-click starter
 - a **Setup Files** folder with `GameVault-Setup.sh` (the setup itself), `setup-helper.js` and a `files` folder
 
-Keep everything together and don't move files out of **Setup Files**.
+The Windows and Linux starters are there too; you can ignore them. Keep everything together and don't move files out of **Setup Files**.
 
 ---
 
@@ -91,14 +89,13 @@ The setup asks a few questions in the Terminal window. Type the answer and press
 
 If it worked, you see **Connected: Xbox Series X** (or your model) in green.
 
-4. The setup lists what it will install or update, with sizes. It asks
-   Then it shows **Choose What to Install**, a list with every app ticked. Use the arrow keys to move and
+4. The setup lists what it will install or update, with sizes. Then it shows **Choose What to Install**, a list with every app ticked. Use the arrow keys to move and
    **Space** to untick what you don't want (**A** ticks or unticks all), then press **Return**.
    Game Vault itself is always installed. **Q** quits without installing anything.
 5. Each app is downloaded and then sent to the Xbox. Large ones (RetroArch) take a few minutes each. Leave the
    Terminal window open and the Xbox on.
 6. **BIOS files.** The setup asks for a folder or drive with BIOS files from consoles you own. These are only
-   needed for PlayStation 2, Saturn and Sega CD. PlayStation and the original Xbox get free replacements.
+   needed for some systems, like Saturn and Sega CD. The original Xbox, PlayStation and PlayStation 2 start with free ones.
    - **No BIOS files?** Just press **Return** to skip.
    - **Have some?** Drag their folder or USB drive from Finder into the Terminal window and press **Return**.
      You can also add BIOS files later by putting them in the `Game Vault/bios` folder on your games USB drive.
@@ -110,7 +107,7 @@ When it ends you see **Finished. Start Game Vault on the console and plug in you
 ## Step 5: On the Xbox
 
 1. In **Dev Home**, go to **Games and apps**.
-2. For **each** new app the setup listed (Game Vault, xemu, RetroArch, XBSX2, and the rest): highlight it, press
+2. For **each** new app the setup listed (Game Vault, xbased, RetroArch, XBSX2, and the rest): highlight it, press
    the **Menu** button (☰), choose **View details**, and set **App type** to **Game**.
    This matters: as an *App*, the Xbox gives it too little memory to emulate anything.
    If it already says *Game*, there is nothing to do.
@@ -123,7 +120,7 @@ When it ends you see **Finished. Start Game Vault on the console and plug in you
 ## Updating later
 
 Run the Mac setup again the same way (step 3). It only downloads what has a newer version and leaves your saves
-and settings alone. Game Vault itself also shows an **RT Update** badge when a new version is out, which you can
+and settings alone. You rarely need this: Game Vault updates itself. When something has to be installed by hand, it shows an orange **RT** badge, which you can
 install with your phone (see the main README).
 
 ---
@@ -139,7 +136,7 @@ install with your phone (see the main README).
 | **cannot be checked: ... GitHub may be limiting requests** | GitHub allows only a few checks per hour from one address. Wait an hour and run it again. |
 | **setup-helper.js is missing** | Unzip the whole download and keep all files in the same folder. Don't move `GameVault-Setup.sh` out of **Setup Files** on its own. |
 | An app shows **FAILED** | Run the setup again. It retries only what is missing. If it fails again, report it (below). |
-| Xbox One: **needs an NTFS drive with read access for apps** | A Mac cannot set that up. Prepare that USB drive once on a Windows PC (see the main README). On a Series X\|S this is not needed. |
+| Wii U games do not start | Wii U games need an **NTFS** drive that apps may read. A Mac cannot set that up: plug the drive into a Windows PC once and run the setup there. Nothing is erased. |
 
 ---
 
