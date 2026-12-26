@@ -1,18 +1,18 @@
-# Setting up Game Vault from Linux
+# Setting up Game Vault from Linux (Beta)
 
-The Linux setup does the same job as the Windows and Mac setups. It runs on your Linux PC and sends Game Vault, xemu
-and the other emulators to your Xbox over your home network, through the Xbox's own **Device Portal**. It also includes
+The Linux setup does the same job as the Windows and Mac setups. It runs on your Linux PC and sends Game Vault
+and its emulators to your Xbox over your home network, through the Xbox's own **Device Portal**. It also includes
 a helper to share a games folder from your Linux PC with your Xbox over Samba (for network games and save sync).
 
 ---
 
 ## What you need
 
-- An **Xbox Series X or Series S** (or Xbox One) that is already in **Developer Mode**.
-  See Microsoft's guide: [Xbox Developer Mode activation](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
+- An **Xbox Series X or Series S** that is already in **Developer Mode**.
+  The free account it needs and every step are in the [install guide](https://gamevault.fyi/guide/).
 - A **Linux PC** on the **same home network** as the Xbox (the same Wi-Fi or router), with `bash`, `curl` and
   `python3` (or `node`), which come pre-installed on almost all desktop Linux distributions.
-- About **2 GB of free space** on the PC for the downloads, and 15-30 minutes. RetroArch alone is close to 600 MB.
+- About **2 GB of free space** on the PC for the downloads, and 15-30 minutes. The whole download is about 800 MB.
 
 ---
 
@@ -76,14 +76,13 @@ The setup asks a few questions in the terminal window. Type the answer and press
 
 If it worked, you see **Connected: Xbox Series X** (or your model) in green.
 
-4. The setup lists what it will install or update, with sizes. It asks
-   Then it shows **Choose What to Install**, a list with every app ticked. Use the arrow keys to move and
+4. The setup lists what it will install or update, with sizes. Then it shows **Choose What to Install**, a list with every app ticked. Use the arrow keys to move and
    **Space** to untick what you don't want (**A** ticks or unticks all), then press **Enter**.
    Game Vault itself is always installed. **Q** quits without installing anything.
 5. Each app is downloaded and then sent to the Xbox. Large ones (RetroArch) take a few minutes each. Leave the
    terminal window open and the Xbox on.
 6. **BIOS files.** The setup asks for a folder or drive with BIOS files from consoles you own. These are only
-   needed for PlayStation 2, Saturn and Sega CD. PlayStation and the original Xbox get free replacements.
+   needed for some systems, like Saturn and Sega CD. The original Xbox, PlayStation and PlayStation 2 start with free ones.
    - **No BIOS files?** Just press **Enter** to skip.
    - **Have some?** Type or drag their folder or USB drive from your file manager into the terminal window (or type the
      USB drive's label, e.g. `MYUSB`) and press **Enter**.
@@ -96,7 +95,7 @@ When it ends you see **Finished. Start Game Vault on the console and plug in you
 ## Step 5: On the Xbox
 
 1. In **Dev Home**, go to **Games and apps**.
-2. For **each** new app the setup listed (Game Vault, xemu, RetroArch, XBSX2, and the rest): highlight it, press
+2. For **each** new app the setup listed (Game Vault, xbased, RetroArch, XBSX2, and the rest): highlight it, press
    the **Menu** button (☰), choose **View details**, and set **App type** to **Game**.
    This matters: as an *App*, the Xbox gives it too little memory to emulate anything.
    If it already says *Game*, there is nothing to do.
@@ -134,7 +133,7 @@ work, but Save Sync needs the folder on a Linux drive (ext4) or on the PC's own 
 ## Updating later
 
 Run `bash "./Install Game Vault (Linux).sh"` again. It only downloads what has a newer version and leaves your saves and settings
-alone. Game Vault itself also shows an **RT Update** badge when a new version is out, which you can install with your
+alone. You rarely need this: Game Vault updates itself. When something has to be installed by hand, it shows an orange **RT** badge, which you can install with your
 phone (see the main README).
 
 ---
@@ -149,4 +148,4 @@ phone (see the main README).
 | An app shows **FAILED** | Run the setup again. It retries only what is missing. |
 | Xbox cannot connect to the `XboxGames` network share | Check that your firewall allows Samba (`sudo ufw allow Samba` or `sudo firewall-cmd --permanent --add-service=samba && sudo firewall-cmd --reload`) and that `smbd` (`smb` on Fedora/Arch) is running. |
 | Save Sync does not save to a shared exFAT or NTFS drive | Those drives have no Linux permissions, so the share is read-only to keep your games safe. Put the games folder on an ext4 drive or on the PC's own disk, and run `Share Games With Xbox (Linux).sh` again. |
-| Xbox One: **needs an NTFS drive with read access for apps** | Linux cannot set the Windows `ALL APPLICATION PACKAGES` NTFS security descriptor. Prepare that USB drive once on a Windows PC (see the main README). On a Series X\|S this is not needed. |
+| Wii U games do not start | Wii U games need an **NTFS** drive that apps may read. Linux cannot set that up: plug the drive into a Windows PC once and run the setup there. Nothing is erased. |
