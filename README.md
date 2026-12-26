@@ -57,8 +57,8 @@
 ---
 
 Game Vault finds the games on your USB stick, names them, fetches the box art and starts each one in the
-emulator that suits it. There are no folders to set up and no settings files to edit. It comes with its own
-port of the original Xbox emulator **xemu**, and it sets up the other emulators for you.
+emulator that suits it. There are no folders to set up and no settings files to edit. The emulators are our own Xbox
+builds, and the setup installs them for you.
 
 > [!WARNING]
 > **Game Vault is young.** Many games play well, some don't yet, and things change quickly. If something goes
@@ -73,20 +73,20 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | | |
 |---|---|
 | 🔌 **Plug and play** | Put your games on a USB stick in any folders, with any names. FAT32, exFAT and NTFS all work as they are, with no formatting or permissions to set. |
-| 🔎 **Knows every game** | Reads the files themselves, so a PlayStation 2 game is never mistaken for a PlayStation one. Zipped and packed games (ZIP, 7z, RAR, CHD) work too. |
+| 🔎 **Knows every game** | Reads the files themselves, so a PlayStation 2 game is never mistaken for a PlayStation one. Zipped and packed games (ZIP, 7z, RAR, CHD) work for most systems. |
 | 🗂️ **Over 200 systems, a tidy shelf** | Each big console has its own tab; arcade boards share ARCADE, and the smaller systems share COMPUTERS, MORE CONSOLES, PC GAMES and HOMEBREW. |
 | 🌐 **Games from your PC or NAS** | Add a network share once; most games play straight from it, no copying. |
 | 🖼️ **Box art and names** | Filled in by themselves, with a neat made-up box for the rare game no one has a cover for. |
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone, and the Achievements tab shows the picks of the week and month, your last unlocks, the ones you are closest to, and the Game Vault leaderboard. |
 | 📅 **Daily Challenge** | One classic game a day for everyone, with a RetroAchievements leaderboard: beat the score, climb the top 10 and keep your streak going. |
-| 💬 **Chat** | Talk to other players in the CHAT tab: ready-made messages that everyone reads in their own language, up to 10 quick messages of your own (X in the tab), or type with emojis. Tag someone with Mention or @ and their name, and an @ shows on their CHAT tab. React to any message with an emoji. Reading is open to all; to write, press X in the tab, scan the QR code with your phone and sign in with Discord. The chat also shows in the xbox-live-chat channel of our Discord, and messages written there show here with a Discord tag; tags work both ways. Never shown in Kid mode. |
+| 💬 **Chat** | Talk to other players in the CHAT tab. Ready-made messages show in everyone's own language, and you can type your own, tag people and react with emojis. Reading is open to all; to write, sign in with Discord with your phone. It is linked to the xbox-live-chat channel of our Discord. Never shown in Kid mode. |
 | 📚 **Collections** | The COLLECTIONS tab groups your games by genre, decade, players and rating, plus the ones you never played. |
 | ⏱️ **Play time and stats** | Every game shows how long you played it; Your stats shows your most played games and systems. |
-| ⏪ **Save states** | Press LT in a game's details to start right from one of your save states, with a picture of each. |
+| ⏪ **Save states** | Start right from one of your save states on a game's page, with a picture of each. **Resume** goes back to where you quit a RetroArch game. |
 | 🎨 **A look for every console** | Each console has its own colour and moving background; a console with only a few games shows the chosen one big. |
-| 🟢 **Original Xbox** | Our own Dev Mode port of xemu. A free BIOS is built in, so games start even without Xbox files of your own. |
+| 🟢 **Original Xbox** | Plays in our build of xbased by crazyriddler, with our own port of xemu as the backup. A free BIOS is built in, so games start even without Xbox files of your own. |
 | ⚪ **Xbox 360** (Series X\|S) | Our build of Xenia Canary plays 360 games from any USB drive, with no permission step and no profile to make. |
-| 📀 **Discs from the drive** | Your own PlayStation and PlayStation 2 discs play straight from the Series X disc drive - no PC needed. Original Xbox discs cannot be read by the Series X drive: copy them to your USB drive once. |
+| 📀 **Discs from the drive** | Your own PlayStation, PlayStation 2, Saturn, Sega CD, PC Engine CD and 3DO discs play straight from the Series X disc drive. It cannot read Xbox, Xbox 360 or Dreamcast discs: copy those to your USB drive once. |
 | 💾 **Saves on your stick** | Saves, memory cards, save states and BIOS files live in a `Game Vault` folder on the USB drive, right next to your games. |
 | 🛟 **Silent backup** | The console keeps a copy of your saves. Lose the stick, plug in a new one, and they come back by themselves. |
 | ⚡ **Big collections** | Thousands of games load in seconds once they have been seen. |
@@ -97,51 +97,56 @@ port of the original Xbox emulator **xemu**, and it sets up the other emulators 
 | 📖 **Manuals and settings** | Open a game's manual from its page, and use Recommended Settings for games that play better with a tweak. |
 | 📦 **View Box** | See a game's cover full screen from its page, turn it over to read the back, and zoom in. |
 | 🙈 **Hide games** | Hide Game takes a game, or one copy of it, off your shelf without deleting anything. |
-| 🧰 **One setup program** | Run it once on a Windows PC, Mac (beta) or Linux PC and it installs everything on the console. |
+| 🔄 **Updates by itself** | Game Vault downloads new versions on its own and starts them the next time you open it. Many of its emulators do the same. |
+| 🧰 **One setup program** | Run it once on a Windows PC, Mac (beta) or Linux PC (beta) and it installs everything on the console. |
 
 ## 🕹️ Supported systems
 
-**Over 200 systems.** Put each system's games in a folder named after it for the best results (file types that several
-systems share, like `.dsk` or `.bin`, are only read that way).
+**Over 200 systems.** Every one has its own page on [gamevault.fyi](https://gamevault.fyi/#systems), with its file types, BIOS and downloads.
+Put each system's games in a folder named after it for the best results: file types that several systems share, like `.dsk` or `.bin`, are only
+read that way.
+
+**In an emulator of their own**
 
 | System | Plays in |
 |---|---|
-| Original Xbox | xemu for Dev Mode (ours) |
+| Original Xbox | Game Vault · Xbox (ours, based on xbased by crazyriddler), with xemu for Dev Mode (ours) as the backup |
 | Xbox 360 (Series X\|S) | Xenia for Game Vault (ours, based on Xenia Canary) |
+| PlayStation | DuckStation for Game Vault (ours, based on DuckStation), with RetroArch as the backup |
 | PlayStation 2 | XBSX2 for Game Vault (ours, based on XBSX2) |
-| PlayStation 3 | RPCS3 for Game Vault (ours, based on RPCS3) |
-| PS Vita | Game Vault · PS Vita (ours, based on Vitox by nirally and Vita3K) |
+| PlayStation 3 (early) | RPCS3 for Game Vault (ours, based on RPCS3) |
+| PS Vita (early) | Game Vault · PS Vita (ours, based on Vitox by nirally and Vita3K) |
 | GameCube, Wii, Triforce arcade | Dolphin for Game Vault (ours, based on the Xbox Dolphin by XboxEmulationHub) |
 | Wii U | Game Vault · Wii U (ours, based on Cemu) |
-| Sega NAOMI, NAOMI 2, Atomiswave | Flycast for Game Vault (ours, based on Flycast) |
-| Dreamcast | Flycast (ours, or the original Flycast app) |
+| Dreamcast, NAOMI, NAOMI 2, Atomiswave | Flycast for Game Vault (ours, based on Flycast) |
 | PSP | PPSSPP for Game Vault (ours, based on PPSSPP) |
-| Sega Saturn | Game Vault · Ymir (ours, based on Ymir) |
+| Sega Saturn | Game Vault · Ymir (ours, based on Ymir) with your own Saturn BIOS, otherwise RetroArch |
 | Nintendo 3DS | Game Vault · Azahar (ours, based on Azahar) |
 | MUGEN fighting games | Game Vault · Ikemen GO (ours, based on Ikemen GO) |
 | Nintendo Switch | [Jadyx](https://github.com/JulianDr14/jadyx) by JulianDr14 (not ours: install it yourself from its page, 0.4.4.4 or newer) |
 | Pinball tables (.vpx) | Game Vault · Visual Pinball (ours, based on Visual Pinball X and PinMAME) |
-| PlayStation, Sega CD, PC Engine CD, 3DO, Neo Geo CD, PC-FX, CD-i, Amiga CD32 | RetroArch for Game Vault (ours, based on RetroArch) |
-| Nintendo: NES, Famicom Disk System, SNES, Satellaview, N64, Game Boy / Color / Advance, DS, Virtual Boy, Pokémon Mini, Game & Watch | RetroArch for Game Vault |
-| Sega: Master System, SG-1000, Genesis, 32X, Game Gear, Pico; NEC: PC Engine, SuperGrafx; Atari: 2600, 5200, 7800, Lynx, Jaguar | RetroArch for Game Vault |
-| More consoles: Neo Geo Pocket, WonderSwan, ColecoVision, Intellivision, Vectrex, Channel F, Supervision, Odyssey 2, Arcadia 2001, Mega Duck | RetroArch for Game Vault |
-| Home computers: MSX / MSX2 / MSX2+ / turbo R, C64, VIC-20, Plus/4, Amiga, ZX Spectrum, ZX81, Atari ST, Atari 800, Apple II, Macintosh, Amstrad CPC, BBC Micro, Thomson, PC-88, PC-98, Sharp X1, X68000 | RetroArch for Game Vault |
-| Arcade (FinalBurn Neo and MAME sets, known by their .zip name), Sega Model 3, Hyper Neo Geo 64 | RetroArch for Game Vault |
-| PC games: DOS, ScummVM adventures, Doom, Quake, Wolfenstein 3D, Cave Story, RPG Maker 2000/2003, Infocom text adventures | RetroArch for Game Vault |
-| Homebrew: PICO-8, CHIP-8, Arduboy, TIC-80, WASM-4, LowRes NX, Vircon32, Uzebox | RetroArch for Game Vault |
-| More PlayStation: PocketStation \* | RetroArch for Game Vault |
-| More Nintendo: Super Game Boy, SuFami Turbo \*, Nintendo 64DD | RetroArch for Game Vault |
-| More consoles and handhelds: NUON, CreatiVision \*, My Vision, Pioneer LaserActive \*, Commodore CDTV \*, Amstrad GX4000, Palm OS \*, TI-83 Calculator \*, Dingoo A320, Tamagotchi, BBK Longman 4980 \*, Bally Astrocade \*, RCA Studio II \*, Interton VC 4000, VideoBrain \*, Super A'Can \*, Casio PV-1000, Casio Loopy \*, V.Smile \*, VTech Socrates \*, APF MP1000 \*, Gamate \*, Hartung Game Master \*, Game.com \*, Epoch Game Pocket Computer \*, Microvision, Adventure Vision \*, Entex Select-A-Game, GameKing \*, Super Cassette Vision \*, Sega Beena \*, Toshiba Visicom \*, Bandai Playdia, Mattel HyperScan, VTech V.Flash \*, Aquaplus P/ECE \* | RetroArch for Game Vault |
-| More home computers: Commodore 128, Commodore PET, Commodore CBM-II, Enterprise 64/128 \*, Philips P2000T, Galaksija, Elektronika BK \*, PC XT, Coleco Adam \*, Tomy Tutor \*, Bandai RX-78 \*, Apple IIGS \*, Apple III \*, Acorn Archimedes \*, Acorn Electron \*, Acorn Atom \*, TI-99/4A \*, TRS-80 \*, TRS-80 Color Computer \*, Dragon 32/64 \*, Oric Atmos \*, SAM Coupe \*, Spectravideo \*, Jupiter Ace \*, Fujitsu FM-7 \*, Sharp MZ \*, NEC PC-6001 \*, NEC PC-8001 \*, Sord M5 \*, Mattel Aquarius \*, Exidy Sorcerer \*, Memotech MTX \*, Tatung Einstein \*, VTech Laser 310/VZ \*, MicroBee \*, Sinclair QL \*, Camputers Lynx \*, Sony SMC-777 \*, Toshiba Pasopia \*, Sanyo PHC-25 \*, Casio PV-2000 \*, Videoton TVC \*, Philips VG 5000 \*, Exelvision EXL 100 \*, Vector-06C \*, Orion-128 \*, Nascom 2 \*, Grundy NewBrain \*, Microtan 65 \*, EACA Colour Genie \*, KC 85/4 \*, Tesla PMD 85 \*, DAI Personal Computer \*, Compucolor II \*, RCA COSMAC VIP \*, FM Towns \*, Commander X16 | RetroArch for Game Vault |
-| More PC games: LaserDisc Games, Quake II, Quake III Arena, Doom 3 | RetroArch for Game Vault |
-| More homebrew: Lutro, ChaiLove, MicroW8, VaporSpec, GameTank, BennuGD | RetroArch for Game Vault |
 | Flash games | Game Vault · Flash (ours, based on Ruffle) |
 | OpenBOR beat 'em ups | Game Vault · OpenBOR (ours, based on OpenBOR) |
 | TeknoParrot: Windows arcade games (early) | Game Vault · Arcade (ours) |
 | Java phone games (.jar) and Old School RuneScape | Game Vault · Java (ours, with FreeJ2ME-Plus and RuneLite) |
 | Stream games from your PC (Sunshine) | Moonlight for Xbox |
 
-Systems marked \* are new and not tested by us yet: Game Vault shows **Untested** next to them. Most of them need BIOS files dumped from your own machine; each system's page on [gamevault.fyi](https://gamevault.fyi/#systems) names the files.
+**In RetroArch for Game Vault** (ours, based on RetroArch)
+
+| | Systems |
+|---|---|
+| **Nintendo** | NES, Famicom Disk System, SNES, Satellaview, N64, Game Boy / Color / Advance, DS, Virtual Boy, Pokémon Mini, Game & Watch, Super Game Boy, SuFami Turbo \*, Nintendo 64DD |
+| **Sega** | Master System, SG-1000, Genesis, 32X, Game Gear, Pico, Sega CD |
+| **NEC** | PC Engine, SuperGrafx, PC Engine CD, PC-FX |
+| **Atari** | 2600, 5200, 7800, Lynx, Jaguar |
+| **PlayStation** | PocketStation \* |
+| **More consoles and handhelds** | Neo Geo Pocket, WonderSwan, ColecoVision, Intellivision, Vectrex, Channel F, Supervision, Odyssey 2, Arcadia 2001, Mega Duck, 3DO, Neo Geo CD, CD-i, Amiga CD32, NUON, CreatiVision \*, My Vision, Pioneer LaserActive \*, Commodore CDTV \*, Amstrad GX4000, Palm OS \*, TI-83 Calculator \*, Dingoo A320, Tamagotchi, BBK Longman 4980 \*, Bally Astrocade \*, RCA Studio II \*, Interton VC 4000, VideoBrain \*, Super A'Can \*, Casio PV-1000, Casio Loopy \*, V.Smile \*, VTech Socrates \*, APF MP1000 \*, Gamate \*, Hartung Game Master \*, Game.com \*, Epoch Game Pocket Computer \*, Microvision, Adventure Vision \*, Entex Select-A-Game, GameKing \*, Super Cassette Vision \*, Sega Beena \*, Toshiba Visicom \*, Bandai Playdia, Mattel HyperScan, VTech V.Flash \*, Aquaplus P/ECE \* |
+| **Home computers** | MSX / MSX2 / MSX2+ / turbo R, C64, VIC-20, Plus/4, Amiga, ZX Spectrum, ZX81, Atari ST, Atari 800, Apple II, Macintosh, Amstrad CPC, BBC Micro, Thomson, PC-88, PC-98, Sharp X1, X68000, Commodore 128, Commodore PET, Commodore CBM-II, Enterprise 64/128 \*, Philips P2000T, Galaksija, Elektronika BK \*, PC XT, Coleco Adam \*, Tomy Tutor \*, Bandai RX-78 \*, Apple IIGS \*, Apple III \*, Acorn Archimedes \*, Acorn Electron \*, Acorn Atom \*, TI-99/4A \*, TRS-80 \*, TRS-80 Color Computer \*, Dragon 32/64 \*, Oric Atmos \*, SAM Coupe \*, Spectravideo \*, Jupiter Ace \*, Fujitsu FM-7 \*, Sharp MZ \*, NEC PC-6001 \*, NEC PC-8001 \*, Sord M5 \*, Mattel Aquarius \*, Exidy Sorcerer \*, Memotech MTX \*, Tatung Einstein \*, VTech Laser 310/VZ \*, MicroBee \*, Sinclair QL \*, Camputers Lynx \*, Sony SMC-777 \*, Toshiba Pasopia \*, Sanyo PHC-25 \*, Casio PV-2000 \*, Videoton TVC \*, Philips VG 5000 \*, Exelvision EXL 100 \*, Vector-06C \*, Orion-128 \*, Nascom 2 \*, Grundy NewBrain \*, Microtan 65 \*, EACA Colour Genie \*, KC 85/4 \*, Tesla PMD 85 \*, DAI Personal Computer \*, Compucolor II \*, RCA COSMAC VIP \*, FM Towns \*, Commander X16 |
+| **Arcade** | FinalBurn Neo and MAME sets (known by their .zip name), Sega Model 3, Hyper Neo Geo 64 |
+| **PC games** | DOS, Windows 9x \*, ScummVM adventures, Doom, Quake, Wolfenstein 3D, Cave Story, RPG Maker 2000/2003, Infocom text adventures, LaserDisc Games, Quake II, Quake III Arena, Doom 3 |
+| **Homebrew** | PICO-8, CHIP-8, Arduboy, TIC-80, WASM-4, LowRes NX, Vircon32, Uzebox, Lutro, ChaiLove, MicroW8, VaporSpec, GameTank, BennuGD |
+
+Systems marked \* are new and not tested by us yet: Game Vault shows **Untested** next to most of them. Many of them need BIOS files dumped from your own machine; each system's page on [gamevault.fyi](https://gamevault.fyi/#systems) names the files.
 
 ## 🎮 Supported consoles
 
@@ -155,36 +160,37 @@ All of them need **Developer Mode**. Game Vault does not run in retail mode.
 
 ## 📋 Requirements
 
-- An Xbox in **Developer Mode**. This needs a Microsoft Partner Center developer account, which has a one-time
-  fee. Microsoft's guide: [Xbox Developer Mode activation](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
-- A Windows PC, Mac (beta) or Linux PC on the same network, for the one-time setup.
+- An Xbox in **Developer Mode**. This needs a Microsoft developer account, which is free for individuals when you sign up at
+  [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com). The [install guide](https://gamevault.fyi/guide/) shows each step.
+- A Windows PC, Mac (beta) or Linux PC (beta) on the same network, for the one-time setup. No computer? Use
+  [your phone](https://gamevault.fyi/phone/).
 - A USB drive with your games.
 - Optional: BIOS files from your own consoles, for the systems that need them (Sega CD, arcade boards and a few
   others). PlayStation and PlayStation 2 start with a free BIOS; your own plays more games and is used first. Put them
   in the `Game Vault\bios` folder on the USB drive, or keep them in any `bios` / `RetroArch\system` folder: Game
-  Vault finds them. Options → Advanced → BIOS shows what each system has.
+  Vault finds them. **Options > Systems > BIOS** shows what each system has.
 
 ## 🚀 Installation
 
-1. Put the console in **Developer Mode**: get the free **Xbox Dev Mode** app from the Microsoft Store on the
-   Xbox and follow its steps (see Requirements above). You can switch back to normal (Retail) mode at any time.
-2. On the console, open **Dev Home** and turn on the **Device Portal** with a user name and password (Remote
-   Access Settings). Make sure a profile is signed in.
-3. Download **GameVault-Setup.zip** from [Releases](https://github.com/skitzellez/xbox-game-vault/releases/latest) and unzip it.
-   - **Windows:** double-click **Install Game Vault (Windows)** (if Windows asks, click **More info** > **Run anyway**).
-   - **Mac (BETA, tested on macOS Sonoma 14.7):** download **GameVault-Setup-Mac-BETA.zip** from the
-     [Mac setup beta](https://github.com/skitzellez/xbox-game-vault/releases/tag/mac-setup-beta-1) and follow
-     the step-by-step guide: **[docs/MAC-SETUP.md](docs/MAC-SETUP.md)**.
-   - **Linux:** run `bash ./GameVault-Setup.sh` (or double-click **Install Game Vault (Linux).sh**); see the
-     step-by-step guide: **[docs/LINUX-SETUP.md](docs/LINUX-SETUP.md)**.
-4. Type in the console's address, user name and password. The setup installs Game Vault, xemu and the
-   emulators, and moves over anything you already had in the older RetroArch or XBSX2 apps.
-5. In **Dev Home**, highlight each new app and press **Menu → View details**. If **App type** says **App**, set it
-   to **Game** (the setup turns on Dev Home's "treat apps as games" setting, so most already say Game). This
-   matters: as an *App*, the Xbox gives it too little memory to emulate anything.
-6. Start Game Vault and plug in your USB drive. From then on, press **RT** in Game Vault to update.
+**The full guide, step by step and in six languages: [gamevault.fyi/guide](https://gamevault.fyi/guide/).** No computer?
+[Install with your phone](https://gamevault.fyi/phone/). The short version:
 
-Doing it by hand instead, or building from source: see **[docs/DEVELOPER.md](docs/DEVELOPER.md)**.
+1. Put the console in **Developer Mode** with the free **Xbox Dev Mode** app from the Microsoft Store on the Xbox. You can switch
+   back to normal (Retail) mode at any time.
+2. In **Dev Home**, open **Remote Access Settings**, turn on the **Device Portal** and set a user name and password. Make sure a
+   profile is signed in.
+3. Download **[GameVault-Setup.zip](https://github.com/skitzellez/xbox-game-vault/releases/latest/download/GameVault-Setup.zip)** and unzip it.
+   It is one download for Windows, Mac and Linux.
+   - **Windows:** double-click **Install Game Vault** (if Windows asks, click **More info**, then **Run anyway**).
+   - **Mac (beta):** double-click **Install Game Vault (Mac)**. Help: [docs/MAC-SETUP.md](docs/MAC-SETUP.md).
+   - **Linux (beta):** run `bash "./Install Game Vault (Linux).sh"`. Help: [docs/LINUX-SETUP.md](docs/LINUX-SETUP.md).
+4. Type in the console's address, user name and password, and choose which emulators you want. The setup installs them, and moves
+   over anything you already had in the older RetroArch, XBSX2 or Dolphin apps.
+5. In **Dev Home**, highlight each new app and press **Menu > View details**. **App type** should say **Game**. If one says **App**, change
+   it: as an App, the Xbox gives it too little memory to run games.
+6. Start Game Vault and plug in your USB drive.
+
+Doing it by hand instead, or building the emulators: see **[docs/DEVELOPER.md](docs/DEVELOPER.md)**.
 
 ## 🎮 Controls
 
@@ -193,23 +199,34 @@ Doing it by hand instead, or building from source: see **[docs/DEVELOPER.md](doc
 | Button | Action |
 |---|---|
 | A | Play |
-| X | Game details (system, which emulator, what it still needs) |
-| LB (in an Xbox game's details) | Play with a fresh game cache, if a game says the disc may be dirty |
-| RB (in an Xbox game's details) | Picture: fill the screen, or keep the game's own shape |
-| LT (in an Xbox game's details) | Auto quality on or off. On (the default): when the console can't keep up at your render scale, xemu steps it down for a while and says so on screen. Off: your render scale exactly, for testing high upscaling. Changing the scale in xemu's own menu also leaves it as you set it for that session |
+| X | Open the game's page |
+| LB / RB | Switch between tabs |
+| Y | Search |
+| View | The disc in the drive |
+| LT | Network games |
+| RT | Updates, when the orange badge shows |
+| Menu | Options |
 | B | Back |
-| Menu | **Options**: language (English, Português, Español, Français, Deutsch, Italiano; follows the console by itself), problem reports on or off (see [Privacy](#-privacy-what-game-vault-sends)), console name, network games, updates, the disc in the drive, look for games again |
-| Shortcuts | Y Search, View the disc in the drive, RT updates, LT network games |
 
-**In xemu (original Xbox)**
+**On a game's page**
 
-| Buttons | Action |
+| Button | Action |
 |---|---|
-| View + RB | Quick save |
-| View + LB | Quick load |
-| Hold View + Menu | Quit back to Game Vault |
+| D-pad and A | Pick from the list: Resume, Play, Game Settings, Play Online, Save States, Manual, View Box, Company, favorite |
+| LB / RB | Previous or next game |
+| Y | Change the box art |
+| View | Delete the game (it asks first) |
+| B | Back to the library |
 
-The other emulators use their own menus; quitting one brings you back to Game Vault.
+**Back to Game Vault from a game**
+
+| Emulator | Buttons |
+|---|---|
+| xbased (original Xbox), Azahar, Ikemen GO | Hold Menu + LB + RB for 2 seconds |
+| xemu, DuckStation, Ymir, OpenBOR, Flash, Web, Java | Hold View + Menu |
+| RetroArch | View + Menu opens its menu: **Return to Game Vault** is the first option |
+
+The other emulators have it in their own menus. Every emulator's buttons are in the [wiki](https://github.com/skitzellez/xbox-game-vault/wiki/Controls).
 
 ## 💾 Where your things are kept
 
@@ -230,28 +247,27 @@ The console keeps a backup of your BIOS files, saves, memory cards and the newes
 a new stick, copy your games on and start Game Vault: the rest comes back by itself. Copying the `Game Vault`
 folder to a PC now and then is still a good idea, in case the stick and the console are both lost.
 
-**Save sync** (Options → Save sync) keeps `saves` and `memory cards` the same as a folder on your PC or NAS, and
+**Save sync** (**Options > Saves & Play > Save Sync**) keeps `saves` and `memory cards` the same as a folder on your PC or NAS, and
 from there on an Android handheld too (ARMSX2, RetroArch): **[docs/SAVE-SYNC.md](docs/SAVE-SYNC.md)**.
 
 ## 🔄 Updating
 
-Run **GameVault-Setup.zip** from the newest [release](https://github.com/skitzellez/xbox-game-vault/releases/latest)
-again. It updates whatever is out of date and keeps your games, saves and settings. When a newer Game Vault is out,
-it shows a short notice once; everything keeps working, so you can update when it suits you. Only in the rare case of
-a serious problem in an old version does Game Vault ask for an update before starting games.
+**Game Vault updates itself.** New versions download in the background and start the next time you open it. If a new version ever has
+trouble starting, Game Vault goes back to the one before. Several emulators update themselves the same way. You can turn this off under
+**Options > Console > Automatic Updates**. Your games, saves and settings are always kept.
 
-**No PC? Update with your phone.** When a newer Game Vault or one of our emulators is out, an orange **RT Update** badge shows in
-the library. Press **RT** and Game Vault shows two QR codes: the first downloads the new version to your phone, the
-second opens your Xbox's Device Portal (the phone must be on the same network as the Xbox). In the Device Portal, tap
-**Add** under *My games & apps*, choose the downloaded file, then **Next** and **Start**. When several are out, the
-emulators come first and Game Vault last (**RB** goes to the next one). Your games, saves and settings are kept.
-Only the original Flycast app (Dreamcast) still updates through the setup on a PC, Mac or Linux machine.
+**The orange RT badge** shows when something has to be installed by hand. Press **RT** and Game Vault shows two QR codes: the first
+downloads the new version to your phone, the second opens your Xbox's Device Portal (the phone must be on the same network as the Xbox).
+There, tap **Add** under *My games & apps*, choose the downloaded file, then **Next** and **Start**.
+
+**From a computer:** run the setup from the newest [release](https://github.com/skitzellez/xbox-game-vault/releases/latest) again. It only
+installs what is missing or out of date.
 
 ## 🐞 Reporting a problem
 
 The first time Game Vault starts, it asks whether it may send problem reports. If you say yes, the logs of your
 sessions are sent by themselves after you play (see [Privacy](#-privacy-what-game-vault-sends)), and there is
-nothing else to do. The **Menu** button turns this on or off at any time.
+nothing else to do. **Options > Console > Report Problems** turns this on or off at any time.
 
 You can also [open an issue](https://github.com/skitzellez/xbox-game-vault/issues/new) and attach a log. It is
 what turns "it doesn't work" into a fix.
@@ -273,7 +289,7 @@ Game Vault has no account of its own (you can sign in with Discord if you want),
 
 | Where | What for | When |
 |---|---|---|
-| Skitzelles' private report server (cdn.gamevault.fyi; Backblaze B2 only when that one can't be reached) | Problem reports: the session logs of the games you played (game file name, speed, memory, the buttons held, what happened, crash details, the console model), Game Vault's own log, and XBSX2's and RetroArch's own logs of their last session (game file name, settings, error messages); after a crash, also the last few small pictures of the screen (320x240) from before it | **Only if you said yes**; turn it off any time with **Menu** |
+| Skitzelles' private report server (cdn.gamevault.fyi; Backblaze B2 only when that one can't be reached) | Problem reports: the session logs of the games you played (game file name, speed, memory, the buttons held, what happened, crash details, the console model), Game Vault's own log, and XBSX2's and RetroArch's own logs of their last session (game file name, settings, error messages); after a crash, also the last few small pictures of the screen (320x240) from before it | **Only if you said yes**; turn it off any time in **Options > Console > Report Problems** |
 | Game Vault's shader sharing (cdn.gamevault.fyi) | Xbox 360, original Xbox, PS3 and Wii U only: the graphics data Xenia, xemu, RPCS3 and Cemu prepare for a game (the game's own shader code and draw settings, and which of them it uses first), filed under the game's ID. Nothing about you, your console or your files | When an Xbox 360, original Xbox, PS3 or Wii U game starts (it takes what other players shared) and every few minutes while it runs (it sends what your console added) |
 | Game Vault's cover cache (cdn.gamevault.fyi) | Box art and preview pictures from libretro's and LaunchBox's collections, asked for by the game's name (nothing about you). The cache fetches each picture from those collections once for everyone | When a game is new to the library, and preview pictures when you stop on a game, once |
 | Game Vault's Discord sign-in (gamevault.fyi), only if you link your Discord | Your Discord name and picture, a one-way code made on your console (so the link survives a reinstall), and which game and system you start, so your Discord profile can show it. Only your latest status is kept. Unlink or delete everything any time (Options > Library > Discord account, or gamevault.fyi/account); see [the privacy policy](https://gamevault.fyi/privacy/) | When Game Vault opens, every 3 minutes while it is open, and when a game starts |
@@ -304,52 +320,56 @@ emulators themselves do not connect to anything unless a game goes online.
 <!-- gv-family:start -->
 ## 🎮 The Game Vault family
 
-Game Vault is one launcher plus emulators built to work with it. **Install [Game Vault](https://github.com/skitzellez/xbox-game-vault) and it sets these up for you**; press **RT** in Game Vault to update them all.
+Game Vault is one launcher plus emulators built to work with it. **Install [Game Vault](https://github.com/skitzellez/xbox-game-vault) and its setup adds the emulators for you**; for anything it leaves out, press **RT** in Game Vault.
 
 **Apps**
 
 | Project | What it is | Runs on |
 |---|---|---|
-| [**Game Vault**](https://github.com/skitzellez/xbox-game-vault) 📍 *you are here* | The launcher: plug in a USB drive, pick a game, play. Sets up everything below by itself. | Xbox Series X&#124;S |
+| [**Game Vault**](https://github.com/skitzellez/xbox-game-vault) 📍 *you are here* | The launcher: plug in a USB drive, pick a game, play. | Xbox Series X&#124;S |
 | [Game Vault for Android](https://github.com/skitzellez/game-vault-android) | The same game library for phones, tablets and Android TV (beta). | Android |
-| Game Vault for iPhone | The Game Vault look on iPhone (early test). | iPhone |
+| Game Vault for iPhone | The Game Vault look on iPhone (early test, not out yet). | iPhone |
 
 **Emulators built for Game Vault**
 
 | Project | What it is | Runs on |
 |---|---|---|
-| [xemu for Xbox Dev Mode](https://github.com/skitzellez/xemu-uwp) | Original Xbox | Xbox Series X&#124;S |
+| [Game Vault · Xbox (xbased)](https://github.com/skitzellez/xbased-GameVault) | Original Xbox and Sega Chihiro arcade | Xbox Series X&#124;S |
+| [xemu for Xbox Dev Mode](https://github.com/skitzellez/xemu-uwp) | Original Xbox (the backup for games that need it) | Xbox Series X&#124;S |
 | [Xenia for Game Vault](https://github.com/skitzellez/Xenia-GameVault) | Xbox 360 | Xbox Series X&#124;S |
+| [DuckStation for Game Vault](https://github.com/skitzellez/PS1-GameVault) | PlayStation | Xbox Series X&#124;S |
 | [XBSX2 for Game Vault](https://github.com/skitzellez/XBSX2-GameVault) | PlayStation 2 | Xbox Series X&#124;S |
-| [Dolphin for Game Vault](https://github.com/skitzellez/Dolphin-GameVault) | GameCube and Wii | Xbox Series X&#124;S |
-| [Game Vault · Wii U (Cemu)](https://github.com/skitzellez/Cemu-GameVault) | Wii U | Xbox Series X&#124;S |
-| [RPCS3 for Game Vault](https://github.com/skitzellez/RPCS3-GameVault) | PlayStation 3 | Xbox Series X&#124;S |
-| [Game Vault · PS Vita](https://github.com/skitzellez/Vita-GameVault) | PlayStation Vita (Vitox / Vita3K) | Xbox Series X&#124;S |
-| [Flycast for Game Vault](https://github.com/skitzellez/Flycast-GameVault) | Sega NAOMI, NAOMI 2 and Atomiswave arcade | Xbox Series X&#124;S |
-| [RetroArch for Game Vault](https://github.com/skitzellez/RetroArch-GameVault) | PlayStation, Dreamcast, arcade, classic consoles and computers (180+ systems) | Xbox Series X&#124;S, Android |
+| [RPCS3 for Game Vault](https://github.com/skitzellez/RPCS3-GameVault) | PlayStation 3 (early) | Xbox Series X&#124;S |
 | [PPSSPP for Game Vault](https://github.com/skitzellez/PPSSPP-GameVault) | PSP | Xbox Series X&#124;S |
-| [Game Vault · Ymir](https://github.com/skitzellez/Ymir-GameVault) | Sega Saturn | Xbox Series X&#124;S |
+| [Game Vault · PS Vita](https://github.com/skitzellez/Vita-GameVault) | PlayStation Vita (early) | Xbox Series X&#124;S |
+| [Dolphin for Game Vault](https://github.com/skitzellez/Dolphin-GameVault) | GameCube, Wii and Triforce arcade | Xbox Series X&#124;S |
+| [Game Vault · Wii U (Cemu)](https://github.com/skitzellez/Cemu-GameVault) | Wii U | Xbox Series X&#124;S |
 | [Game Vault · Azahar](https://github.com/skitzellez/Azahar-GameVault) | Nintendo 3DS | Xbox Series X&#124;S |
-| [Game Vault · Ikemen GO](https://github.com/skitzellez/IkemenGO-GameVault) | MUGEN fighting games | Xbox Series X&#124;S |
-| [Game Vault · Visual Pinball](https://github.com/skitzellez/VPinball-GameVault) | Pinball tables | Xbox Series X&#124;S |
+| [Game Vault · Ymir](https://github.com/skitzellez/Ymir-GameVault) | Sega Saturn | Xbox Series X&#124;S |
+| [Flycast for Game Vault](https://github.com/skitzellez/Flycast-GameVault) | Dreamcast, and NAOMI, NAOMI 2 and Atomiswave arcade | Xbox Series X&#124;S |
+| [RetroArch for Game Vault](https://github.com/skitzellez/RetroArch-GameVault) | Classic consoles, handhelds, computers and arcade (180+ systems) | Xbox Series X&#124;S, Android |
 | [Supermodel for Game Vault](https://github.com/skitzellez/Supermodel-GameVault) | Sega Model 3 arcade (inside RetroArch) | Xbox Series X&#124;S |
-| [Game Vault · Arcade](https://github.com/skitzellez/Arcade-GameVault) | Windows arcade games (early test) | Xbox Series X&#124;S |
-| [Game Vault · Flash](https://github.com/skitzellez/Flash-GameVault) | Flash games | Xbox Series X&#124;S |
+| [Gambatte for Game Vault](https://github.com/skitzellez/Gambatte-GameVault) | Game Boy link cable in online rooms (inside RetroArch) | Xbox Series X&#124;S, Android |
+| [Game Vault · Ikemen GO](https://github.com/skitzellez/IkemenGO-GameVault) | MUGEN fighting games | Xbox Series X&#124;S |
 | [Game Vault · OpenBOR](https://github.com/skitzellez/OpenBOR-GameVault) | OpenBOR beat 'em up games | Xbox Series X&#124;S |
-| [Gambatte for Game Vault](https://github.com/skitzellez/Gambatte-GameVault) | Game Boy link cable in online rooms | Xbox Series X&#124;S, Android |
+| [Game Vault · Visual Pinball](https://github.com/skitzellez/VPinball-GameVault) | Pinball tables | Xbox Series X&#124;S |
+| [Game Vault · Flash](https://github.com/skitzellez/Flash-GameVault) | Flash games | Xbox Series X&#124;S |
+| [Game Vault · Arcade](https://github.com/skitzellez/Arcade-GameVault) | Windows arcade games (early) | Xbox Series X&#124;S |
 | [X1 BOX for Game Vault](https://github.com/skitzellez/x1box-gamevault) | Original Xbox | Android |
 
 **Extras**
 
 | Project | What it is | Runs on |
 |---|---|---|
-| [gamevault.fyi](https://gamevault.fyi) | The Game Vault website | Any browser |
+| [gamevault.fyi](https://gamevault.fyi) | The Game Vault website, with a page for every system | Any browser |
+| [Install guide](https://gamevault.fyi/guide/) | From a new Xbox to your first game, step by step | Any browser |
 | [Compatibility list](https://skitzellez.github.io/game-vault-compatibility/) | How games run, from real player reports | Any browser |
 | [Free games](https://github.com/skitzellez/game-vault-free-games) | Freeware and shareware for the FREE GAMES tab | Game Vault |
 | [Game Vault · Web](https://github.com/skitzellez/Web-GameVault) | Websites from the WEB menu, with the controller | Xbox Series X&#124;S |
 | [Game Vault · Java](https://github.com/skitzellez/Java-GameVault) | Java phone games, and Old School RuneScape through RuneLite (beta) | Xbox Series X&#124;S |
+| [Visual Pinball for Xbox](https://github.com/skitzellez/VisualPinball-Xbox) | Visual Pinball X as its own app, without Game Vault | Xbox Series X&#124;S |
 | [Fallout 1in2 for Xbox](https://github.com/skitzellez/Fallout1in2-Xbox) | The original Fallout, made for the controller | Xbox Series X&#124;S |
-| [Game Vault updates](https://github.com/skitzellez/game-vault-updates) | Update data Game Vault reads when it starts | Game Vault |
+| [Game Vault updates](https://github.com/skitzellez/game-vault-updates) | Data Game Vault reads when it starts | Game Vault |
 
 **💬 Help, news and bug reports:** [gamevault.fyi](https://gamevault.fyi), the [Game Vault Discord](https://discord.gg/RmhhWgguvw) (or this repo's Issues).
 Please don't take problems with these builds to the original emulator teams: they don't make or support them.
@@ -427,5 +447,5 @@ it or present it as your own.
 
 The Linux setup keeps its earlier licence, and other people's software keeps its own: [LICENSE](LICENSE) has the list.
 
-xemu, RetroArch and XBSX2 are GPL software, so our builds of them are GPL too, with their source published in
-the repositories linked above. Xenia is BSD-3 software; our build's source is published too.
+The emulators are other people's open-source software. Our builds keep each one's own licence (mostly GPL), with their source
+published in the repositories linked above.
