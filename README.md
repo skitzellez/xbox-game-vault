@@ -80,6 +80,7 @@ builds, and the setup installs them for you.
 | 🏆 **Achievements** | Earn RetroAchievements in your classic games. Sign in once with your phone, and the Achievements tab shows the picks of the week and month, your last unlocks, the ones you are closest to, and the Game Vault leaderboard. |
 | 📅 **Daily Challenge** | One classic game a day for everyone, with a RetroAchievements leaderboard: beat the score, climb the top 10 and keep your streak going. |
 | 💬 **Chat** | Talk to other players in the CHAT tab. Ready-made messages show in everyone's own language, and you can type your own, tag people and react with emojis. Reading is open to all; to write, sign in with Discord with your phone. It is linked to the xbox-live-chat channel of our Discord. Never shown in Kid mode. |
+| 📱 **Social** | Discord, Telegram and WhatsApp in their own SOCIAL tab. Pick one and scan the code with your phone to sign in. Never shown in Kid mode. |
 | 📚 **Collections** | The COLLECTIONS tab groups your games by genre, decade, players and rating, plus the ones you never played. |
 | ⏱️ **Play time and stats** | Every game shows how long you played it; Your stats shows your most played games and systems. |
 | ⏪ **Save states** | Start right from one of your save states on a game's page, with a picture of each. **Resume** goes back to where you quit a RetroArch game. |
