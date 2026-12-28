@@ -22,9 +22,21 @@ FILES = [
     ("files/SwanStation.opt", False),
     # Flycast arcade buttons (NAOMI / Atomiswave): L3 Test, View Coin, R3 menu - put in only when the player has none
     ("files/flycast-arcade.cfg", False),
+    # the setup window (Windows): asks and shows, GameVault-Setup.ps1 does the work
+    ("Setup-Window.ps1", False),
+    ("Setup-Window.xaml", False),
+    ("Setup-Tasks.ps1", False),
+    ("files/title-font.ttf", False),
+    ("files/title-font-OFL.txt", False),
+    ("files/xbox.png", False),
+    ("files/gamevault-tv.jpg", False),
+    ("files/gamevault.ico", False),
+    ("files/PICTURE-CREDITS.txt", False),
     ("files/OpenBIOS-copyright.txt", False),
 ]
 UNIX = (".sh", ".command", ".js")
+# only the setup window (Windows) uses these
+WINDOW = (".xaml", ".ttf", ".png", ".jpg", ".ico", "title-font-OFL.txt", "PICTURE-CREDITS.txt")
 LINUX_ONLY = ("Install Game Vault (Linux).sh", "Share-Games-With-Xbox.sh", "Share games with Xbox (Linux).sh")
 # What the player sees after unzipping: only the starters on top, everything they never touch in "Setup Files"
 # (the scripts find their files next to themselves, so nothing else changes).
@@ -87,9 +99,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         info.compress_type = zipfile.ZIP_DEFLATED
         z.writestr(info, LINUX_NOTE)
     for name, executable in FILES:
-        if mac_only and (name.endswith((".bat", ".ps1")) or name in LINUX_ONLY):
+        if mac_only and (name.endswith((".bat", ".ps1") + WINDOW) or name in LINUX_ONLY):
             continue
-        if linux_only and name.endswith((".bat", ".ps1", ".command")):
+        if linux_only and name.endswith((".bat", ".ps1", ".command") + WINDOW):
             continue
         with open(os.path.join(here, name), "rb") as f:
             data = f.read()

@@ -26,7 +26,11 @@ param(
     [string[]]$Skip = @(), [string[]]$Force = @(), [switch]$Yes,
     # old switches, still taken so older shortcuts work: the PC's hourly update task is gone (Game Vault updates
     # itself and its emulators on the console now); every run removes the task, -RemoveAutoUpdate only does that
-    [switch]$AutoUpdate, [switch]$NoAutoUpdate, [switch]$RemoveAutoUpdate
+    [switch]$AutoUpdate, [switch]$NoAutoUpdate, [switch]$RemoveAutoUpdate,
+    # used by the setup window (Setup-Window.ps1), which shows this script's work: -Events is a text file that gets
+    # one line per thing that happens; -Only check stops after the list of apps, -Only open just opens Game Vault;
+    # -BiosList is a text file with the BIOS files the window has already found
+    [string]$Events, [ValidateSet("", "check", "open")][string]$Only = "", [string]$BiosList
 )
 $ErrorActionPreference = "Stop"
 # started through the .bat file, "-Skip A,B" arrives as one piece of text
@@ -41,7 +45,14 @@ Remove-Item -LiteralPath $jar -ErrorAction SilentlyContinue      # a stale cooki
 
 function Json($text) { if ($text) { (($text | Out-String) | ConvertFrom-Json) } }
 function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
-function Head($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan }
+function Ev([string]$line) {
+    if (-not $Events) { return }
+    # the window may be reading the file at this very moment
+    for ($n = 0; $n -lt 20; $n++) {
+        try { [IO.File]::AppendAllText($Events, ($line -replace '[\r\n]+', ' ') + "`n"); return } catch { Start-Sleep -Milliseconds 50 }
+    }
+}
+function Head($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan; Ev "head|$text" }
 # A Windows program's error text (icacls "Access is denied") must not end the setup: with $ErrorActionPreference
 # "Stop", Windows PowerShell 5.1 turns any line a program writes to its error output into a stop (a player's setup
 # ended at step 6, YouTube 11-24, before steps 7 and 8). cmd puts the error lines in with the rest instead.
@@ -75,6 +86,7 @@ if (-not $Console) {
     $Console = Read-Host "Console address"
 }
 $Console = ($Console -replace '^https?://', '') -replace '[:/].*$', ''
+if (-not $User -and $env:GV_SETUP_USER) { $User = $env:GV_SETUP_USER }
 if (-not $User) { $User = Read-Host "Device Portal user name" }
 # Game Vault Setup.exe hands the password over in the environment (never on the command line, where other programs
 # could read it)
@@ -102,6 +114,7 @@ function Token {
 $info = $null
 try { $info = Json (Portal -m 15 "$B/api/os/info") } catch { }
 if (-not $info -or -not $info.Platform) {
+    if ($Events) { Ev "noconnect|$(Portal -m 15 -o NUL -w '%{http_code}' "$B/api/os/info")" }
     Say "Could not reach the console's Device Portal at $B." "Red"
     Say "Check: the console is on and in Dev Mode, the address is right, Device Portal is enabled in Dev Home,"
     Say "and the user name and password are the ones set there. Then run this again."
@@ -109,6 +122,7 @@ if (-not $info -or -not $info.Platform) {
 }
 Say "Connected: $($info.Platform) `"$($info.ComputerName)`"" "Green"
 $series = $info.Platform -match "Series"
+Ev "connected|$($info.Platform)|$($info.ComputerName)"
 
 
 # Dev Home's "treat UWP apps as games by default" (Device Portal setting DefaultUWPContentTypeToGame): apps
@@ -117,7 +131,7 @@ $series = $info.Platform -match "Series"
 try {
     $st = Json (Portal -m 15 "$B/ext/settings")
     $gameType = $st.Settings | Where-Object { $_.Name -eq "DefaultUWPContentTypeToGame" } | Select-Object -First 1
-    if ($gameType -and $gameType.Value -ne "true") {
+    if (-not $Only -and $gameType -and $gameType.Value -ne "true") {
         # the body from a file: Windows PowerShell 5.1 drops the quotes inside an argument passed to curl
         $body = Join-Path $env:TEMP "gamevault-setting.json"
         [IO.File]::WriteAllText($body, '{"Value":"true"}')
@@ -136,6 +150,16 @@ function Installed($prefix) {
     Packages | Where-Object { $_.PackageFullName -like "$prefix*" } |
         Sort-Object { [version]("{0}.{1}.{2}.{3}" -f $_.Version.Major, $_.Version.Minor, $_.Version.Build, $_.Version.Revision) } -Descending |
         Select-Object -First 1
+}
+
+if ($Only -eq "open") {
+    $v = Installed "GamerDad.GameVault_"
+    if (-not $v) { Ev "open|no"; exit 1 }
+    $enc = { param($s) [uri]::EscapeDataString([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s))) }
+    $tok = Token
+    $code = Portal -m 60 -X POST -H "X-CSRF-Token: $tok" -H "Content-Length: 0" "$B/api/taskmanager/app?appid=$(& $enc $v.PackageRelativeId)&package=$(& $enc $v.PackageFullName)" -o NUL -w "%{http_code}"
+    if ("$code" -match '^2') { Ev "open|ok"; exit 0 }
+    Ev "open|no"; exit 1
 }
 
 # ---------------------------------------------------------------------------------------------------
@@ -158,10 +182,54 @@ function Releases($repo, $count = 30) {   # $count: a shared download repository
     # is the same for releases made from an unchanged branch
     return @($r | Sort-Object { $_.published_at } -Descending)
 }
+# The same from GitHub's ordinary web pages, when its list service refuses: that one allows 60 questions an hour for a
+# whole internet connection, and one run of this setup asks about 20 (a player 12-18: "can't connect to github", then
+# "nothing to install"). The release marked "Latest" first, which is never a test release; then the releases page, where
+# test releases say "Pre-release".
+$script:noApi = $false
+function FromGitHubPages($repo, $pattern) {
+    $tags = @()
+    # (RetroArch: "Latest" stays on the big package with every core in it, the newer one is small)
+    $last = if ($repo -ne "skitzellez/RetroArch-GameVault") { curl.exe -sIL -m 30 -o NUL -w "%{url_effective}" "https://github.com/$repo/releases/latest" }
+    if ("$last" -match '/releases/tag/([^/?#]+)$') { $tags += $Matches[1] }
+    for ($page = 0; $page -le 3; $page++) {
+        if ($page) {
+            $html = (curl.exe -sL -m 30 "https://github.com/$repo/releases?page=$page") -join "`n"
+            foreach ($part in ($html -split '<section' | Select-Object -Skip 1)) {
+                if ($part -notmatch '>\s*Pre-release\s*<' -and $part -match '/releases/tag/([^"/?#]+)"' -and $tags -notcontains $Matches[1]) { $tags += $Matches[1] }
+            }
+        }
+        foreach ($tag in $tags) {
+            if ($script:pagesSeen["$repo $tag"]) { $files = $script:pagesSeen["$repo $tag"] }
+            else {
+                $files = @([regex]::Matches(((curl.exe -sL -m 30 "https://github.com/$repo/releases/expanded_assets/$tag") -join "`n"),
+                                            'href="(/[^"]+/releases/download/[^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+                $script:pagesSeen["$repo $tag"] = $files
+            }
+            foreach ($f in $files) {
+                $name = [uri]::UnescapeDataString(($f -split '/')[-1])
+                if ($name -notmatch $pattern) { continue }
+                $ver = if ($name -match '(\d+(\.\d+)+)') { $Matches[1] } else { $tag -replace '^[^\d]*', '' }
+                $len = [regex]::Matches(((curl.exe -sIL -m 30 "https://github.com$f") -join "`n"), '(?im)^content-length:\s*(\d+)') | Select-Object -Last 1
+                $mb = if ($len) { [int]([double]$len.Groups[1].Value / 1MB) } else { 0 }
+                return @{ Url = "https://github.com$f"; Name = $name; Version = $ver; Size = $mb }
+            }
+        }
+    }
+    return $null
+}
+$script:pagesSeen = @{}
 # Newest release of a GitHub project that has a file matching $pattern: its version text and download address.
 # Test releases (pre-releases) are skipped: a test Xenia build was the newest release for hours on 10-27.
 function FromGitHub($repo, $pattern, $count = 30) {
-    foreach ($rel in (Releases $repo $count | Where-Object { -not $_.prerelease })) {
+    $rels = $null
+    if (-not $script:noApi) { try { $rels = Releases $repo $count } catch { $script:noApi = $true } }
+    if ($script:noApi) {
+        $web = FromGitHubPages $repo $pattern
+        if ($web) { return $web }
+        throw "could not read the releases of $repo. Check this PC's internet connection, or try again in an hour"
+    }
+    foreach ($rel in ($rels | Where-Object { -not $_.prerelease })) {
         $a = $rel.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1
         if ($a) {
             $ver = if ($a.name -match '(\d+(\.\d+)+)') { $Matches[1] } else { $rel.tag_name -replace '^[^\d]*', '' }
@@ -236,8 +304,8 @@ $components = @(
     @{ Key = "Azahar"; Title = "Game Vault · Azahar (Nintendo 3DS)"; Prefix = "GamerDad.AzaharForGameVault"; Game = $true
        SeriesOnly = $true
        Get = { FromGitHub "skitzellez/Azahar-GameVault" '^AzaharForGameVault_.*_x64\.appx$' } },
-    # PlayStation: Game Vault · PS1 (our Xbox build of DuckStation's GPL-3.0 code), tested on Series X|S only
-    @{ Key = "PS1"; Title = "Game Vault · PS1 (PlayStation)"; Prefix = "GamerDad.GameVaultPS1"; Game = $true
+    # PlayStation: DuckStation for Game Vault (our Xbox build of DuckStation's GPL-3.0 code), tested on Series X|S only
+    @{ Key = "PS1"; Title = "DuckStation for Game Vault (PlayStation)"; Prefix = "GamerDad.GameVaultPS1"; Game = $true
        SeriesOnly = $true
        Get = { FromGitHub "skitzellez/PS1-GameVault" '^GameVaultPS1_.*_x64\.appx$' } },
     @{ Key = "XBSX2"; Title = "XBSX2 (PlayStation 2)"; Game = $true
@@ -266,10 +334,19 @@ $components = @(
 # ---------------------------------------------------------------------------------------------------
 Head "2. What will be installed"
 $plan = @()
+# the setup window asks twice (the list, then the install): what the first run read from GitHub is kept for an hour
+$seenFile = Join-Path $work "releases-seen.json"
+$seen = @{}
+if ($Events -and $Only -ne "check" -and (Test-Path -LiteralPath $seenFile) -and (Get-Item -LiteralPath $seenFile).LastWriteTime -gt (Get-Date).AddHours(-1)) {
+    try { foreach ($x in @(Json (Get-Content -LiteralPath $seenFile -Raw))) { if ($x.Series -eq [bool]$series) { $seen[$x.Key] = $x.Src } } } catch { $seen = @{} }
+}
+$found = @()
 foreach ($c in $components) {
     if ($Skip -contains $c.Key) { Say ("   {0,-52} left out (-Skip)" -f $c.Title); continue }
-    if ($c.SeriesOnly -and -not $series) { Say ("   {0,-52} needs an Xbox Series X|S" -f $c.Title) "DarkGray"; continue }
-    try { $src = & $c.Get } catch { Say ("   {0,-52} cannot be checked: {1}" -f $c.Title, $_.Exception.Message) "Yellow"; continue }
+    if ($c.SeriesOnly -and -not $series) { Say ("   {0,-52} needs an Xbox Series X|S" -f $c.Title) "DarkGray"; Ev "plan|$($c.Key)|series"; continue }
+    try { $src = if ($seen[$c.Key]) { $seen[$c.Key] } else { & $c.Get } }
+    catch { Say ("   {0,-52} cannot be checked: {1}" -f $c.Title, $_.Exception.Message) "Yellow"; Ev "plan|$($c.Key)|error"; continue }
+    $found += @{ Key = $c.Key; Series = [bool]$series; Src = $src }
     $have = Installed $c.Prefix
     $haveVer = if ($have) { "{0}.{1}.{2}.{3}" -f $have.Version.Major, $have.Version.Minor, $have.Version.Build, $have.Version.Revision } else { "" }
     # "2.7" on the download page and "2.7.1.0" on the console are the same release
@@ -280,11 +357,18 @@ foreach ($c in $components) {
     }
     if ($same -and ($Force -notcontains $c.Key)) {
         Say ("   {0,-52} already installed ({1})" -f $c.Title, $haveVer) "DarkGray"
+        Ev "plan|$($c.Key)|same|$haveVer"
     } else {
         $what = if ($have) { "update $haveVer -> $($src.Version)" } else { "install $($src.Version)" }
         Say ("   {0,-52} {1}, {2} MB" -f $c.Title, $what, $src.Size) "White"
+        Ev "plan|$($c.Key)|$(if ($have) { 'update' } else { 'new' })|$($src.Version)|$($src.Size)"
         $plan += @{ C = $c; Src = $src; New = -not $have }
     }
+}
+if ($Only -eq "check") {
+    Set-Content -LiteralPath $seenFile -Value (ConvertTo-Json @($found) -Depth 6) -Encoding UTF8
+    Ev "checked"
+    exit 0
 }
 # Choose what to install. Windows: a small window with a tick box per app, all ticked; untick, then Install.
 # If the window cannot open (no desktop, an old .NET), the same choice by typing numbers in this window.
@@ -458,6 +542,7 @@ $fresh = @()        # apps this run installed for the first time
 foreach ($p in $plan) {
     $c = $p.C; $src = $p.Src
     Say " - $($c.Title)" "White"
+    Ev "download|$($c.Key)|$($src.Name)"
     try {
         $file = Fetch $src.Url $src.Name
         if ($src.Zip) {
@@ -468,18 +553,20 @@ foreach ($p in $plan) {
             if (-not $file) { throw "no package found inside the download" }
         }
         Say "   sending to the console and installing (large ones take a few minutes)"
+        Ev "send|$($c.Key)"
         $deps = @(VcLibs)
         if ($src.Extra) { $deps += Fetch $src.Extra.Url $src.Extra.Name }   # Moonlight: the XAML runtime
         $r = InstallPackage $file $deps
         # believe the console's package list, not only its answer
         if ($r.Success -and (Installed $c.Prefix)) {
             Say "   done" "Green"
+            Ev "ok|$($c.Key)"
             # every emulator Game Vault starts (Game Vault itself is started at the end)
             if ($c.Game -and $c.Key -ne "GameVault") { $firstStart += $c }
             if ($p.New) { $fresh += $c.Key }
         }
-        else { Say "   FAILED: $($r.Reason) $($r.CodeText)" "Red"; $failed += $c.Title }
-    } catch { Say "   FAILED: $($_.Exception.Message)" "Red"; $failed += $c.Title }
+        else { Say "   FAILED: $($r.Reason) $($r.CodeText)" "Red"; $failed += $c.Title; Ev "fail|$($c.Key)|$($r.Reason)" }
+    } catch { Say "   FAILED: $($_.Exception.Message)" "Red"; $failed += $c.Title; Ev "fail|$($c.Key)|$($_.Exception.Message)" }
 }
 
 function StartApp($p) {
@@ -507,6 +594,7 @@ foreach ($c in $components) {
     $p = Installed $c.Prefix
     if ($p -and -not (ReadyForPlayer $p)) { $firstStart += $c }
 }
+Ev "starting|$($firstStart.Count)"
 foreach ($c in $firstStart) {
     $p = Installed $c.Prefix
     if (-not $p) { continue }
@@ -516,6 +604,41 @@ foreach ($c in $firstStart) {
     StopApp $p
 }
 
+
+# Game Vault's Install Emulators button (press RT in Game Vault): the console lets an app install others only after
+# this one setting, made from a PC. Game Vault alone gets it. Without it everything else works as before.
+function InstallButton {
+    $gv = Installed "GamerDad.GameVault_"
+    if (-not $gv) { return }
+    $n = $gv.PackageFullName -split '_'
+    $askFile = Join-Path $env:TEMP "gamevault-ask.cmd"
+    $ok = $false
+    try {
+        $dev = Json (Portal -m 15 "$B/ext/smb/developerfolder")
+        $ssh = Join-Path $env:SystemRoot "System32\OpenSSH\ssh.exe"
+        if (-not (Test-Path -LiteralPath $ssh)) { $ssh = (Get-Command ssh.exe -ErrorAction Stop).Source }
+        # the console's own password goes over in the environment, never in a file or on a command line
+        [IO.File]::WriteAllText($askFile, "@powershell -NoProfile -Command `"[Console]::Out.Write(`$env:GV_ASK)`"`r`n")
+        $i = New-Object Diagnostics.ProcessStartInfo $ssh
+        $i.Arguments = "-o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o LogLevel=ERROR -o ConnectTimeout=10 " +
+            "-o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 $($dev.Username)@$Console " +
+            "`"CheckNetIsolation LoopbackExempt -a -n=$($n[0])_$($n[-1])`""
+        $i.UseShellExecute = $false; $i.CreateNoWindow = $true
+        $i.RedirectStandardInput = $true; $i.RedirectStandardOutput = $true
+        $i.EnvironmentVariables["GV_ASK"] = $dev.Password
+        $i.EnvironmentVariables["SSH_ASKPASS"] = $askFile
+        $i.EnvironmentVariables["SSH_ASKPASS_REQUIRE"] = "force"
+        $i.EnvironmentVariables["DISPLAY"] = "gamevault:0"
+        $run = [Diagnostics.Process]::Start($i)
+        $run.StandardInput.Close()
+        if ($run.WaitForExit(40000)) { $ok = $run.ExitCode -eq 0 } else { $run.Kill() }
+    } catch { }
+    Remove-Item -LiteralPath $askFile -Force -ErrorAction SilentlyContinue
+    Ev "button|$(if ($ok) { 'ok' } else { 'no' })"
+    if ($ok) { Say "   Game Vault's Install Emulators button is on: press RT in Game Vault to install or update emulators" "Green" }
+    else { Say "   Game Vault's Install Emulators button could not be turned on; your phone and this setup still work" "Yellow" }
+}
+InstallButton
 
 # ---------------------------------------------------------------------------------------------------
 # Files into an app's own folder on the console.
@@ -601,6 +724,7 @@ function MoveOver($key, $oldPrefix, $newPrefix, $title, $settingsDir, $settingsF
     if (Items $new.PackageFullName '\LocalState' | Where-Object { $_.Name -eq "gamevault-moved.txt" }) {
         Say " - ${title}: moved over before; adding anything new from the original app"
         $n = CopyAppData $old $new $names
+        Ev "moved|$key|$n"
         if ($n) { Say "   $n new files copied from the original app (your files in the new app were kept)" "Green" }
         else { Say "   nothing new in the original app" "DarkGray" }
         return
@@ -616,6 +740,7 @@ function MoveOver($key, $oldPrefix, $newPrefix, $title, $settingsDir, $settingsF
         Portal -X DELETE -H "X-CSRF-Token: $tok" "$B/api/filesystem/apps/file?knownfolderid=LocalAppData&packagefullname=$($new.PackageFullName)&filename=$settingsFile&path=$(Enc $settingsDir)" -o NUL
     }
     $n = CopyAppData $old $new $names
+    Ev "moved|$key|$n"
     if ($n) {
         Say "   $n files copied from the original app (it stays installed; you can remove it in Dev Home)" "Green"
         if (-not $isFresh) { Say "   (your settings in the new app were kept; only files it did not have were added)" "DarkGray" }
@@ -679,7 +804,8 @@ $byName = @{
 $found = 0
 if ($BiosFolder -and $BiosFolder -ne "none" -and (Test-Path -LiteralPath $BiosFolder)) {
     Say "   searching $BiosFolder"
-    $files = Get-ChildItem -LiteralPath $BiosFolder -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -le 16MB }
+    $files = if ($BiosList) { Get-Content -LiteralPath $BiosList -Encoding UTF8 | Where-Object { $_ } | ForEach-Object { Get-Item -LiteralPath $_ -ErrorAction SilentlyContinue } }
+             else { Get-ChildItem -LiteralPath $BiosFolder -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -le 16MB } }
     foreach ($f in $files) {
         $low = $f.Name.ToLower(); $ok = $null; $what = $null
         # arcade BIOS sets for Flycast (NAOMI, NAOMI 2, Atomiswave): it looks for them in its own data folder only,
@@ -710,7 +836,7 @@ if ($BiosFolder -and $BiosFolder -ne "none" -and (Test-Path -LiteralPath $BiosFo
             $what = "$($f.Name)  ->  xemu (Xbox BIOS)"; $ok = PutFile $xemu '\LocalState\xemu\xemu' $f.FullName "bios.bin"
             if ($ok) { $status["xboxbios"] = "yes" }
         }
-        if ($what) { $found++; if ($ok) { Say "   $what" "Green" } else { Say "   $what  FAILED" "Red" } }
+        if ($what) { Ev "bios|$($f.Name)|$(if ($ok) { 'ok' } else { 'no' })"; $found++; if ($ok) { Say "   $what" "Green" } else { Say "   $what  FAILED" "Red" } }
     }
     if (-not $found) { Say "   no BIOS files recognised there (they are found by the names the emulators expect)" "Yellow" }
 } elseif ($BiosFolder -and $BiosFolder -ne "none") {
@@ -867,8 +993,9 @@ else {
 Head "6. Games drives on this PC"
 # needed on an Xbox One (the original emulators), with Cemu (Wii U games: Game Vault tells players to come here)
 # or with the original Xenia Canary app; on a Series X|S the other builds read every drive through Game Vault
-$needDrives = (-not $series) -or (Installed "GamerDad.CemuForGameVault") -or
-              (-not (Installed "GamerDad.XeniaForGameVault") -and (Installed "27d6ba69-e4f1-4b69-b391-8238bab5a431"))
+# (the setup window has done its drives already, while the player was still at the PC)
+$needDrives = (-not $Events) -and ((-not $series) -or (Installed "GamerDad.CemuForGameVault") -or
+              (-not (Installed "GamerDad.XeniaForGameVault") -and (Installed "27d6ba69-e4f1-4b69-b391-8238bab5a431")))
 $usb = @()
 if (-not $needDrives) {
     Say "   not needed: Game Vault and its emulators read games from any USB drive" "DarkGray"
@@ -935,5 +1062,6 @@ if ($series) {
 # ---------------------------------------------------------------------------------------------------
 
 Say ""
+Ev "done|$($failed.Count)"
 if ($failed.Count) { Say "Finished, but these did not install: $($failed -join ', '). Run the setup again to retry." "Yellow"; exit 2 }
 Say "Finished. Start Game Vault on the console and plug in your games." "Green"

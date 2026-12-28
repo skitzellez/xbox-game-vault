@@ -182,10 +182,10 @@ All of them need **Developer Mode**. Game Vault does not run in retail mode.
    profile is signed in.
 3. Download **[GameVault-Setup.zip](https://github.com/skitzellez/xbox-game-vault/releases/latest/download/GameVault-Setup.zip)** and unzip it.
    It is one download for Windows, Mac and Linux.
-   - **Windows:** double-click **Install Game Vault** (if Windows asks, click **More info**, then **Run anyway**).
+   - **Windows:** double-click **Install Game Vault** (if Windows asks, click **More info**, then **Run anyway**). The setup window opens.
    - **Mac (beta):** double-click **Install Game Vault (Mac)**. Help: [docs/MAC-SETUP.md](docs/MAC-SETUP.md).
    - **Linux (beta):** run `bash "./Install Game Vault (Linux).sh"`. Help: [docs/LINUX-SETUP.md](docs/LINUX-SETUP.md).
-4. Type in the console's address, user name and password, and choose which emulators you want. The setup installs them, and moves
+4. Click **Find My Xbox** (Windows) or type in the console's address, then your user name and password, and choose which emulators you want. The setup installs them, and moves
    over anything you already had in the older RetroArch, XBSX2 or Dolphin apps.
 5. In **Dev Home**, highlight each new app and press **Menu > View details**. **App type** should say **Game**. If one says **App**, change
    it: as an App, the Xbox gives it too little memory to run games.

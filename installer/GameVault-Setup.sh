@@ -357,10 +357,45 @@ fetch() {                            # fetch <url> <name> -> the file
 }
 # Newest release of a GitHub project that has a file matching a pattern: sets S_URL, S_NAME, S_VER, S_SIZE.
 releases() { rm -f "$work/releases.json"; curl -sL -m 30 -H "User-Agent: GameVaultSetup" "https://api.github.com/repos/$1/releases?per_page=${2:-30}" -o "$work/releases.json"; }
+# The same from GitHub's ordinary web pages, when its list service refuses (60 questions an hour for a whole internet
+# connection, and one run asks about 20). The release marked "Latest" first, never a test release; then the releases
+# page, where test releases say "Pre-release".
+no_api=""
+from_pages() {                       # from_pages <repo> <pattern>
+    local tag tags f page tried=" "
+    for page in 0 1 2 3; do
+        # (RetroArch: "Latest" stays on the big package with every core in it, the newer one is small)
+        if [ "$page" = 0 ] && [ "$1" = "skitzellez/RetroArch-GameVault" ]; then continue; fi
+        if [ "$page" = 0 ]; then
+            tags="$(curl -sIL -m 30 -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest" | sed -n 's#.*/releases/tag/\([^/?#]*\)$#\1#p')"
+        else
+            tags="$(curl -sL -m 30 "https://github.com/$1/releases?page=$page" | tr '\n' ' ' | awk '{ n = split($0, a, "<section"); for (i = 2; i <= n; i++) if (a[i] !~ />[ \t]*Pre-release[ \t]*</ && match(a[i], /\/releases\/tag\/[^"\/?#]+"/)) print substr(a[i], RSTART + 14, RLENGTH - 15) }')"
+        fi
+        for tag in $tags; do
+            case "$tried" in *" $tag "*) continue ;; esac
+            tried="$tried$tag "
+            f="$(curl -sL -m 30 "https://github.com/$1/releases/expanded_assets/$tag" | grep -oE 'href="/[^"]+/releases/download/[^"]+"' | sed 's/^href="//; s/"$//' |
+                while IFS= read -r f; do if printf '%s' "${f##*/}" | grep -qE "$(printf '%s' "$2" | sed 's/\\d/[0-9]/g')"; then printf '%s' "$f"; break; fi; done)"
+            [ -n "$f" ] || continue
+            S_URL="https://github.com$f"; S_NAME="${f##*/}"
+            S_VER="$(printf '%s' "$S_NAME" | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)"; [ -n "$S_VER" ] || S_VER="$(printf '%s' "$tag" | sed 's/^[^0-9]*//')"
+            S_SIZE="$(curl -sIL -m 30 "$S_URL" | tr -d '\r' | awk 'tolower($1) == "content-length:" { n = $2 } END { printf "%d", n / 1048576 + 0.5 }')"
+            return 0
+        done
+    done
+    return 1
+}
 from_github() {                      # from_github <repo> <pattern> [count]
-    releases "$1" "${3:-30}"
-    local line; line="$(js "$work/releases.json" release "$2")"
-    if [ "$line" = "ERROR" ] || [ ! -s "$work/releases.json" ]; then S_ERR="could not read the release list of $1 (GitHub may be limiting requests; try again in an hour)"; return 1; fi
+    local line=ERROR
+    if [ -z "$no_api" ]; then
+        releases "$1" "${3:-30}"
+        line="$(js "$work/releases.json" release "$2")"
+        if [ "$line" = "ERROR" ] || [ ! -s "$work/releases.json" ]; then no_api=1; fi
+    fi
+    if [ -n "$no_api" ]; then
+        from_pages "$1" "$2" && return 0
+        S_ERR="could not read the releases of $1. Check this computer's internet connection, or try again in an hour"; return 1
+    fi
     if [ -z "$line" ]; then S_ERR="no file matching $2 in the releases of $1"; return 1; fi
     IFS=$'\t' read -r S_URL S_NAME S_VER S_SIZE <<EOF
 $line
@@ -397,7 +432,7 @@ comp() {
         VPinball) C_TITLE="Game Vault · Visual Pinball (pinball tables)"; C_PREFIX="GamerDad.VPinballForGameVault"; C_SERIESONLY=1 ;;
         Ymir) C_TITLE="Game Vault · Ymir (Sega Saturn)"; C_PREFIX="GamerDad.YmirForGameVault"; C_SERIESONLY=1 ;;
         Azahar) C_TITLE="Game Vault · Azahar (Nintendo 3DS)"; C_PREFIX="GamerDad.AzaharForGameVault"; C_SERIESONLY=1 ;;
-        PS1) C_TITLE="Game Vault · PS1 (PlayStation)"; C_PREFIX="GamerDad.GameVaultPS1"; C_SERIESONLY=1 ;;
+        PS1) C_TITLE="DuckStation for Game Vault (PlayStation)"; C_PREFIX="GamerDad.GameVaultPS1"; C_SERIESONLY=1 ;;
         XBSX2) C_TITLE="XBSX2 (PlayStation 2)"
                if [ -n "$series" ]; then C_PREFIX="GamerDad.XBSX2ForGameVault"; else C_PREFIX="595c25f0-b370-4d7a-9b14-3027fbd69ecf"; fi ;;
         PPSSPP) C_TITLE="PPSSPP for Game Vault (PSP)"; C_PREFIX="GamerDad.PPSSPPForGameVault" ;;
@@ -626,6 +661,28 @@ for ((i = 0; i < n; i++)); do
         say "   FAILED: $r" Red; FAILED="$FAILED, $C_TITLE"
     fi
 done
+
+# Game Vault's Install Emulators button (press RT in Game Vault): the console lets an app install others only after
+# this one setting, made from a computer. Game Vault alone gets it. Without it everything else works as before.
+install_button() {
+    installed "GamerDad.GameVault_" || return 0
+    local user pass alone="" ok=""
+    rm -f "$work/dev.json"; ( umask 077; portal -m 15 "$B/ext/smb/developerfolder" -o "$work/dev.json" )
+    user="$(js "$work/dev.json" get Username)"; pass="$(js "$work/dev.json" get Password)"; rm -f "$work/dev.json"
+    if [ -n "$user" ] && [ -n "$pass" ] && command -v ssh >/dev/null 2>&1; then
+        # the console's own password goes over in the environment, never on a command line
+        printf '#!/bin/sh\nprintf "%%s\\n" "$GV_ASK"\n' > "$work/ask.sh"; chmod 700 "$work/ask.sh"
+        command -v setsid >/dev/null 2>&1 && alone="setsid -w"
+        GV_ASK="$pass" SSH_ASKPASS="$work/ask.sh" SSH_ASKPASS_REQUIRE=force DISPLAY="${DISPLAY:-gamevault:0}" \
+            $alone ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
+            -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 \
+            "$user@$Console" "CheckNetIsolation LoopbackExempt -a -n=${P_FULL%%_*}_${P_FULL##*_}" </dev/null >/dev/null 2>&1 && ok=1
+        rm -f "$work/ask.sh"
+    fi
+    if [ -n "$ok" ]; then say "   Game Vault's Install Emulators button is on: press RT in Game Vault to install or update emulators" Green
+    else say "   Game Vault's Install Emulators button could not be turned on; your phone and this setup still work" Yellow; fi
+}
+install_button
 
 # ---------------------------------------------------------------------------------------------------
 # Files into an app's own folder on the console.

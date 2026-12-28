@@ -1,0 +1,6 @@
+xbox.png: "Xbox Series X mit Controller.jpg" by Der. Bellemer, CC BY-SA 4.0,
+https://commons.wikimedia.org/wiki/File:Xbox_Series_X_mit_Controller.jpg
+The background was removed and the picture made smaller. This changed version is shared under the same licence:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+title-font.ttf: "GV Setup Title", the bold weight of The Orbitron Project's font under a new name, SIL Open Font License, see title-font-OFL.txt.
