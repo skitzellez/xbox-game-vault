@@ -117,6 +117,7 @@ read that way.
 | PlayStation 2 | XBSX2 for Game Vault (ours, based on XBSX2) |
 | PlayStation 3 (early) | RPCS3 for Game Vault (ours, based on RPCS3) |
 | PS Vita (early) | Game Vault · PS Vita (ours, based on Vitox by nirally and Vita3K) |
+| Nintendo 64 (your choice) | RetroArch, or Gopher64 for Game Vault (ours, based on Gopher64 UWP by Marcelo Frau): pick it in **Game Settings** > **Emulator** |
 | GameCube, Wii, Triforce arcade | Dolphin for Game Vault (ours, based on the Xbox Dolphin by XboxEmulationHub) |
 | Wii U | Game Vault · Wii U (ours, based on Cemu) |
 | Dreamcast, NAOMI, NAOMI 2, Atomiswave | Flycast for Game Vault (ours, based on Flycast) |
@@ -343,6 +344,7 @@ Game Vault is one launcher plus emulators built to work with it. **Install [Game
 | [RPCS3 for Game Vault](https://github.com/skitzellez/RPCS3-GameVault) | PlayStation 3 (early) | Xbox Series X&#124;S |
 | [PPSSPP for Game Vault](https://github.com/skitzellez/PPSSPP-GameVault) | PSP | Xbox Series X&#124;S |
 | [Game Vault · PS Vita](https://github.com/skitzellez/Vita-GameVault) | PlayStation Vita (early) | Xbox Series X&#124;S |
+| [Gopher64 for Game Vault](https://github.com/skitzellez/N64-GameVault) | Nintendo 64 (the accurate choice) | Xbox Series X&#124;S |
 | [Dolphin for Game Vault](https://github.com/skitzellez/Dolphin-GameVault) | GameCube, Wii and Triforce arcade | Xbox Series X&#124;S |
 | [Game Vault · Wii U (Cemu)](https://github.com/skitzellez/Cemu-GameVault) | Wii U | Xbox Series X&#124;S |
 | [Game Vault · Azahar](https://github.com/skitzellez/Azahar-GameVault) | Nintendo 3DS | Xbox Series X&#124;S |
@@ -406,6 +408,8 @@ Thank you for playing. 💙
 - [RPCS3](https://rpcs3.net), [PPSSPP](https://www.ppsspp.org) by Henrik Rydgård, [Vita3K](https://vita3k.org) through [Vitox](https://github.com/nirally/Vitox) by nirally (with fixes from Vita3K-Plus by nckstwrt),
   [Dolphin](https://dolphin-emu.org), [Cemu](https://cemu.info) with PrismFox67's Xbox work, [Azahar](https://github.com/azahar-emu/azahar), [Flycast](https://github.com/flyinghead/flycast) by flyinghead and
   [Ymir](https://github.com/StrikerX3/Ymir) by StrikerX3, and everyone who works on them.
+- [Gopher64](https://github.com/gopher64/gopher64) by loganmc10 and contributors, brought to the Xbox by [Marcelo Frau](https://github.com/marcelofrau/gopher64), with
+  paraLLEl-RDP by [Themaister](https://github.com/Themaister/parallel-rdp-standalone) (Nintendo 64).
 - SternXD for SDL3-uwp, mesa-uwp and XBSX2 on Xbox.
 - Every RetroArch core and its authors, by name: [gamevault.fyi/credits](https://gamevault.fyi/credits/).
 - Free BIOS files: [OXOS](https://github.com/kooscode/oxos) by kooscode (original Xbox; SpiritBoot by Mainkill1 before it), OpenBIOS by the
